@@ -508,7 +508,8 @@ func (r *LibraryCollectionRepository) ListAll(ctx context.Context, libraryID *in
 	if quality := opts.Viewer.onlyCeiling(); quality != "" {
 		args = append(args, quality)
 		playable = fmt.Sprintf(`(SELECT kept.playable FROM library_collection_quality_counts kept
-			WHERE lc.collection_type = 'smart' AND kept.collection_id = lc.id AND kept.quality = $%d AND kept.total = lc.item_count_cached)`, len(args))
+			WHERE lc.collection_type = 'smart' AND kept.collection_id = lc.id AND kept.quality = $%d AND kept.total = lc.item_count_cached
+			  AND kept.rule_generation = lc.smart_rule_generation)`, len(args))
 	}
 	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {

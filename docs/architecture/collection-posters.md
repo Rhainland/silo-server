@@ -123,11 +123,14 @@ the pass that counts them anyway, and smart collections use the counts `SmartCou
 in `library_collection_quality_counts` for each ceiling set on an account, profile or access group.
 With the SQLite user store, or when only a custom policy sets the ceiling, there is no such row for
 a profile's ceiling. Smart collections for that profile are counted live. A stored count is used
-only when its `total` matches `item_count_cached`; when no matching row exists, the collection is
-counted live. An older count whose total happens to match, for example after a node on an older
-version recounts, lasts until the next recount. While any ceiling is in use, scanning a library that
-can hold movies also updates these counts for smart collections that hold movies and don't draw from
-that library. Adding a 1080p copy to one library can make a movie in another library playable.
+only when its `total` matches `item_count_cached` and its `rule_generation` matches
+`smart_rule_generation`. Editing a rule invalidates the old count even if the total stays the
+same. The list counts members live until a refresh stores a matching count. A file change that
+leaves the same total under the same rule can still take until the next recount to appear.
+
+While any ceiling is in use, scanning a library that can hold movies also updates these counts
+for smart collections that hold movies and don't draw from that library. Adding a 1080p copy to
+one library can make a movie in another library playable.
 
 ## Personal collections
 

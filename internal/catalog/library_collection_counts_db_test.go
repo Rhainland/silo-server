@@ -88,6 +88,13 @@ func TestViewerCollectionCountsStatementBudgetDB(t *testing.T) {
 		}
 	}
 	refresher := &SmartCountRefresher{Pool: pool, Executor: &QueryExecutor{Pool: pool}}
+	// A recount runs for every active ceiling. It needs only the total,
+	// even when several titles match and a preview would fetch a page first.
+	def := []byte(fmt.Sprintf(`{"library_ids":[%d],"media_scope":"movie","match":"all","groups":[]}`, library))
+	tracer.statements.Store(0)
+	if total, err := refresher.countMatches(ctx, def, AccessFilter{}); err != nil || total != len(members) || tracer.statements.Load() != 1 {
+		t.Fatalf("counted %d members in %d statements (%v), want %d in one", total, tracer.statements.Load(), err, len(members))
+	}
 	refresher.RefreshLibraries(ctx, []int{library})
 	// The refresher keeps counts for the limits in use. A file added to any
 	// library can change them, so a scan of another one recounts these too.
@@ -142,6 +149,18 @@ func TestViewerCollectionCountsStatementBudgetDB(t *testing.T) {
 				}
 			}
 		})
+	}
+
+	// An old count with the same total must stop hiding the collection as
+	// soon as a rule edit changes which movies it matches.
+	slug := fmt.Sprintf("%s-%d", prefix, storedCount+1)
+	var changed string
+	if err := pool.QueryRow(ctx, `UPDATE library_collections SET smart_rule_generation = smart_rule_generation + 1 WHERE slug = $1 RETURNING id`, slug).Scan(&changed); err != nil {
+		t.Fatal(err)
+	}
+	collections, err := repo.ListVisibleByIDs(ctx, []string{changed}, AccessFilter{MaxPlaybackQuality: "2160p"})
+	if err != nil || len(collections) != 1 || collections[0].PlayableItemCount != nil {
+		t.Fatalf("a rule edit left the previous rule's quality count in use: %v", err)
 	}
 
 	// Counts of a limit nobody has any more go, or they would be out of date

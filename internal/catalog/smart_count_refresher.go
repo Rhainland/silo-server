@@ -352,8 +352,8 @@ func (r *SmartCountRefresher) refreshCount(ctx context.Context, id string, defJS
 	if _, err := r.Pool.Exec(ctx, `
 		UPDATE library_collections
 		SET item_count_cached = $1, item_count_cached_at = NOW()
-		WHERE id = $2 AND item_count_cached IS DISTINCT FROM $1
-	`, total, id); err != nil {
+		WHERE id = $2 AND collection_type = 'smart' AND query_definition = $3 AND item_count_cached IS DISTINCT FROM $1
+	`, total, id, defJSON); err != nil {
 		return fmt.Errorf("update cache: %w", err)
 	}
 	return r.refreshPlayableCounts(ctx, id, defJSON, ceilings, total)
@@ -370,11 +370,16 @@ func (r *SmartCountRefresher) refreshPlayableCounts(ctx context.Context, id stri
 				return err
 			}
 		}
+		// A concurrent edit can keep the same total while changing every
+		// playable title. Only tag a count with the rule we actually ran.
 		if _, err := r.Pool.Exec(ctx, `
-			INSERT INTO library_collection_quality_counts (collection_id, quality, total, playable)
-			SELECT id, $2, $3, $4 FROM library_collections WHERE id = $1
-			ON CONFLICT (collection_id, quality) DO UPDATE SET total = EXCLUDED.total, playable = EXCLUDED.playable
-		`, id, quality, total, playable); err != nil {
+			INSERT INTO library_collection_quality_counts AS kept (collection_id, quality, total, playable, rule_generation)
+			SELECT id, $2, $3, $4, smart_rule_generation FROM library_collections
+			WHERE id = $1 AND collection_type = 'smart' AND query_definition = $5
+			ON CONFLICT (collection_id, quality) DO UPDATE
+			SET total = EXCLUDED.total, playable = EXCLUDED.playable, rule_generation = EXCLUDED.rule_generation
+			WHERE kept.rule_generation IS NULL OR kept.rule_generation <= EXCLUDED.rule_generation
+		`, id, quality, total, playable, defJSON); err != nil {
 			return fmt.Errorf("update count by quality: %w", err)
 		}
 	}
@@ -389,11 +394,7 @@ func (r *SmartCountRefresher) countMatches(ctx context.Context, defJSON []byte, 
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	_, total, err := r.Executor.Preview(ctx, ApplySmartCollectionItemLimit(def.Normalize()), access, 1)
-	if err != nil {
-		return 0, fmt.Errorf("preview: %w", err)
-	}
-	return total, nil
+	return r.Executor.Count(ctx, ApplySmartCollectionItemLimit(def.Normalize()), access)
 }
 
 func (r *SmartCountRefresher) clearSmartMembersIfAny(ctx context.Context, collectionID string) error {

@@ -619,7 +619,7 @@ while its 1080p copy in "Movies" plays. Listings still count those files when
 `catalog.scope_versions_to_library` is on, though opening the movie from "Movies 4K" then lists
 only that library's versions.
 
-The profile's own records keep movies above the ceiling: favorites, the watchlist, watch history
+The profile keeps movies above the ceiling in favorites, ratings, the watchlist, watch history
 (including the Jellyfin played filter), and hand-picked or imported personal collections
 (including ones another profile shares with the viewer) across their pages, counts, filter
 values and Home rows. Server and personal smart collections leave them out, and so do the two
