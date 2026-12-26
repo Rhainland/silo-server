@@ -83,6 +83,10 @@ accessible title or alias match suppresses the entire overview family.
 Overview matches must meet the existing rank floor. This gate applies to the
 complete family, including on later cursor pages.
 
+When a query matches a complete three-letter word, position and length count
+only variants that contain that word. If "BTSX" has the alias "Another Road
+to BTS", only the alias earns a score for "BTS".
+
 Ranks are `float8`. A cursor carries each key as text and seeks with it cast
 to `numeric`; PostgreSQL compares that with a `real` rank as `float8`, so a
 `real` key such as 2.4 never equals itself, and continuation skipped or

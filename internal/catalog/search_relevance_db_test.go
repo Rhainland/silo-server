@@ -148,7 +148,7 @@ func TestSearchRelevancePostgres(t *testing.T) {
 			types []string
 			want  []string
 		}{
-			{"BTS", nil, append(ids("bts", "bts-year", "bts-live", "break-the-silence", "road-to-bts"), episodes...)},
+			{"BTS", nil, append(ids("bts", "bts-year", "bts-live", "break-the-silence", "road-to-bts", "btsx-alias"), episodes...)},
 			// One library and only episodes: the first page comes from the
 			// exact-title tier, a later one from the general query.
 			{"BTS", []string{"episode"}, episodes},
@@ -258,6 +258,7 @@ func seedSearchRelevanceFixture(t *testing.T, pool *pgxpool.Pool) (int, func(str
 		{"break-the-silence", "movie", "Break Silence", "BTS Break the Silence: The Movie"},
 		{"road-to-bts", "movie", "Road to BTS", ""},
 		{"btsx", "movie", "BTSX Files", ""},
+		{"btsx-alias", "movie", "BTSX", "Another Road to BTS"},
 	} {
 		exec(`INSERT INTO media_items(content_id,type,title,year) VALUES($1,$2,$3,2000)`, id(item.name), item.kind, item.title)
 		exec(`INSERT INTO media_item_libraries(content_id,media_folder_id) VALUES($1,$2)`, id(item.name), library)
