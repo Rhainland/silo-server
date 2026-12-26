@@ -47,6 +47,19 @@ func (f *fakeAdminAccessGroups) DeleteAdminAccessGroup(_ context.Context, _ int6
 	return nil
 }
 
+// The group body has its own schema. Without its maximum the database would
+// refuse the number, and the administrator would read a server error.
+func TestAdminAccessGroupRefusesTooManyLiveStreams(t *testing.T) {
+	f := fixtureAdminAccessGroups()
+	deps := requestDeps(fixtureRequests())
+	deps.AdminAccessGroups = f
+	reply := do(t, NewHandler(deps), http.MethodPut, Prefix+"/admin/access-groups/7", `{"conditional_live_streams":2147483648}`, with(actingRequestAdmin, "If-Match", "*"))
+	requireProblem(t, reply, TypeValidationFailed)
+	if f.writes != 0 {
+		t.Fatal("the count reached the store")
+	}
+}
+
 func TestInvitationAccessGroupProblems(t *testing.T) {
 	if p := groupProblem(t.Context(), &access.GroupUsedByInvitationsError{Count: 1}); p.Status != http.StatusConflict {
 		t.Errorf("deleting a group with a pending invitation = %+v; want 409", p)
