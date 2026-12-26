@@ -3,6 +3,7 @@ package jellycompat
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -349,5 +350,14 @@ func TestCompatDetailBatchesMatchPerItemDB(t *testing.T) {
 			t.Errorf("%s: batched path issued %d statements (budget %d), per-item %d", rq.name, batchedStatements, rq.budget, perItemStatements)
 		}
 		f.batched.batch, f.batched.perItem = 0, 0
+	}
+
+	body := f.serve(t, f.batchedH, "/Items?Filters=IsFavorite&IncludeItemTypes=Movie&Recursive=true&Limit=0&Fields=MediaSources,People")
+	var count queryResultDTO
+	if err := json.Unmarshal(body, &count); err != nil {
+		t.Fatal(err)
+	}
+	if count.TotalRecordCount != 2 || len(count.Items) != 0 || f.batched.batch != 0 || f.batched.perItem != 0 {
+		t.Errorf("count-only favorites: total %d, %d items, %d batch and %d per-item lookups, want only the total of 2", count.TotalRecordCount, len(count.Items), f.batched.batch, f.batched.perItem)
 	}
 }

@@ -3367,7 +3367,8 @@ func (h *ItemsHandler) handleFavoriteItems(w http.ResponseWriter, r *http.Reques
 	}
 	// Favorites below come from media_items, which holds no episodes, so a list
 	// naming Episode beside other types takes the mixed browse (#4546).
-	if _, ok := h.mixedEpisodeBrowser(query); ok {
+	// The same browse handles Limit=0 without loading a page of details.
+	if _, ok := h.mixedEpisodeBrowser(query); ok || query.countOnly {
 		h.handleBrowseItems(w, r, session, query)
 		return
 	}
