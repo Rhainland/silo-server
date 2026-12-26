@@ -65,7 +65,7 @@ func (f *fakeWatchlistTitles) ObserveWatchlistTitle(_ context.Context, _ handler
 	panic("unused")
 }
 
-func (f *fakeWatchlistTitles) ListsItemWithoutTMDBID(context.Context, handlers.PersonalListViewer, string) (bool, error) {
+func (f *fakeWatchlistTitles) WatchlistNeedsExternalIDs(context.Context, handlers.PersonalListViewer, string) (bool, error) {
 	panic("unused")
 }
 

@@ -678,8 +678,21 @@ func (s *Service) GetDetail(ctx context.Context, viewer Viewer, mediaType MediaT
 	if err != nil {
 		return nil, err
 	}
+	requiresSelection := false
 	if primaryRequests[raw.ID] == nil {
-		if err := s.addUnrequestableSeries(ctx, mediaType, primaryPresence, primaryCandidates, quality, s.moreSeasonsOffered); err != nil {
+		// This callback runs only when the catalog already holds the series
+		// above the viewer's limit. An empty selection would ask for the whole
+		// series if there are no aired seasons to pick.
+		offer := func(ctx context.Context) (bool, error) {
+			if len(airedSeasons(raw, s.now())) == 0 {
+				if !seriesHasOpenSeason(raw, nil) {
+					return false, nil
+				}
+				requiresSelection = true
+			}
+			return s.moreSeasonsOffered(ctx)
+		}
+		if err := s.addUnrequestableSeries(ctx, mediaType, primaryPresence, primaryCandidates, quality, offer); err != nil {
 			return nil, err
 		}
 	}
@@ -751,6 +764,8 @@ func (s *Service) GetDetail(ctx context.Context, viewer Viewer, mediaType MediaT
 		LibraryContentID:    primaryMatch.ContentID,
 		Request:             primaryState,
 		Seasons:             seasons,
+
+		RequiresSeasonSelection: requiresSelection && primaryState.Requestable,
 	}
 	if raw.TVDBID > 0 {
 		tvdb := raw.TVDBID
@@ -3052,6 +3067,11 @@ func (s *Service) recordTargets(ctx context.Context, req Request, actor Viewer, 
 		// dropped; reconcile completes it once the library has what was asked for.
 		status = completion.reported(ctx, s, rt.Quality, StatusQueued, status)
 		message := rt.Message
+		if rt.Status == StatusCompleted && status == StatusQueued {
+			if above, ok := completion.onlyAboveLimit(ctx, s, rt.Quality); ok && above {
+				message = msgOnlyAboveLimit
+			}
+		}
 		if status == StatusFailed {
 			message = explainSubmissionFailure(req, message)
 		}
@@ -3338,10 +3358,11 @@ func (s *Service) reconcileRequest(ctx context.Context, req Request, fc *fulfill
 		}
 	}
 
-	if s.router == nil {
-		return reconcileUnchanged, nil
+	var statuses []RouterTargetStatus
+	var checkErr error
+	if s.router != nil {
+		statuses, checkErr = s.checkTargetStatuses(ctx, req, targets, fc)
 	}
-	statuses, checkErr := s.checkTargetStatuses(ctx, req, targets, fc)
 	change, err := s.applyTargetStatuses(ctx, newCompletionCheck(req, &present), targets, statuses)
 	if err != nil {
 		return reconcileUnchanged, errors.Join(err, checkErr)
@@ -3530,6 +3551,20 @@ func (s *Service) applyTargetStatuses(ctx context.Context, check *completionChec
 	}
 	for i, target := range targets {
 		if answered[i] {
+			continue
+		}
+		if isLiveTarget(target) && target.LastError == msgOnlyAboveLimit {
+			failed, err := check.recheckUnansweredHold(ctx, s, target)
+			if err != nil {
+				return reconcileUnchanged, err
+			}
+			if failed {
+				change = mergeReconcileChange(change, StatusFailed)
+				continue
+			}
+		}
+		// Without a router there was no progress poll to settle.
+		if s.router == nil {
 			continue
 		}
 		if err := s.settleUnansweredDownload(ctx, target); err != nil {

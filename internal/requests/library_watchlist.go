@@ -63,10 +63,18 @@ func (r *Repository) LibraryWatchlistRequestIDs(ctx context.Context, viewer View
 	}
 	rows, err := r.pool.Query(ctx, `
 		SELECT id, tmdb_id::text, imdb_id, COALESCE(tvdb_id::text,'')
-		FROM media_requests
+		FROM media_requests r
 		WHERE requested_by_user_id = $1 AND requested_by_profile_id = $2
 		  AND media_type = $3 AND source = 'watchlist' AND outcome = 'active'
 		  AND status IN ('pending','approved')
+		  -- With two visible matches the watchlist keeps a separate title.
+		  -- Removing one library item does not remove that title's request.
+		  AND NOT EXISTS (
+			SELECT 1 FROM watchlist_title_aliases a
+			JOIN user_watchlist_titles e ON e.title_id = a.title_id
+			WHERE e.user_id = $1 AND e.profile_id = $2 AND a.media_type = r.media_type
+			  AND a.provider = 'tmdb' AND a.provider_id = r.tmdb_id::text
+		  )
 		  AND (tmdb_id::text = ANY($4) OR imdb_id = ANY($5) OR tvdb_id::text = ANY($6))`,
 		viewer.UserID, viewer.ProfileID, kind, tmdb, imdb, tvdb)
 	if err != nil {
@@ -90,7 +98,7 @@ func (r *Repository) LibraryWatchlistRequestIDs(ctx context.Context, viewer View
 			}
 		}
 	}
-	matches, err := catalog.ResolveProviderAliasesOn(ctx, r.pool, fallback)
+	matches, err := catalog.MatchItemProviderAliasesOn(ctx, r.pool, fallback, itemID)
 	if err != nil {
 		return nil, err
 	}

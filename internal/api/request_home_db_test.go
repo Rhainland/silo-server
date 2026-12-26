@@ -60,7 +60,7 @@ func TestRecentlyRequestedQualityBudgetDB(t *testing.T) {
 	resolver := policy.NewViewerResolver(
 		auth.NewUserRepository(pool), pgstore.NewPostgresProvider(pool), nil,
 		policy.NewPDP(engine), access.NewGroupStore(pool),
-	).WithSharedTables(pool)
+	)
 
 	var user int
 	if err := pool.QueryRow(ctx, `
@@ -85,7 +85,7 @@ func TestRecentlyRequestedQualityBudgetDB(t *testing.T) {
 		})
 	}
 	svc := requests.NewService(page, nil, page)
-	svc.SetEntitlementResolver(scopeEntitlementResolver{resolver: resolver})
+	AttachRequestEntitlements(svc, resolver, pool)
 	start := pool.Stat().AcquireCount()
 	got, err := svc.AvailableRequestedContentIDs(ctx, 0, "")
 	if err != nil {

@@ -195,7 +195,7 @@ type Effects interface {
 type TitleCatalog interface {
 	ResolveProviderAliases(ctx context.Context, aliases []catalog.ProviderAlias) (map[int64][]string, error)
 	ItemProviderAliasesForIDs(ctx context.Context, contentIDs []string) ([]catalog.ProviderAlias, error)
-	HasItemWithoutTMDBID(ctx context.Context, mediaType string, contentIDs []string) (bool, error)
+	NeedsExternalIDs(ctx context.Context, mediaType string, contentIDs []string) (bool, error)
 	EnsureAccessibleIDs(ctx context.Context, contentIDs []string, filter catalog.AccessFilter) (map[string]bool, error)
 }
 
@@ -548,13 +548,13 @@ func (s *Titles) OnLibraryWatchlist(ctx context.Context, v Viewer, titles []Titl
 	return out, nil
 }
 
-// HasItemWithoutTMDBID reports whether any of the library items of the media
-// type is known only by its IMDb or TVDB ID.
-func (s *Titles) HasItemWithoutTMDBID(ctx context.Context, mediaType string, contentIDs []string) (bool, error) {
+// NeedsExternalIDs reports whether a listed item could match by IMDb or
+// TVDB even though its TMDB ID did not match.
+func (s *Titles) NeedsExternalIDs(ctx context.Context, mediaType string, contentIDs []string) (bool, error) {
 	if s.catalog == nil || len(contentIDs) == 0 {
 		return false, nil
 	}
-	return s.catalog.HasItemWithoutTMDBID(ctx, mediaType, contentIDs)
+	return s.catalog.NeedsExternalIDs(ctx, mediaType, contentIDs)
 }
 
 // ItemTMDBIDs returns a library movie or series' media type and every TMDB

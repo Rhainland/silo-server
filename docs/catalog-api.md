@@ -833,6 +833,12 @@ the offer even when the episode rows have no recorded provider. A chain led by T
 If that chain also includes TVDB and a row has no recorded numbering, the two providers can
 still disagree about which episodes belong to the requested TMDB season.
 
+For requests from a series detail page, check `requires_season_selection` on
+`GET /api/v2/requests/detail/series/{tmdb_id}`. When true, the server has no aired
+season to select by default and already holds the series above the viewer’s
+quality limit. Name at least one season in the request. Catalog season cards
+already supply this selection.
+
 Send the complete offered body to `createRequest`, including `catalog_season_id`. The server
 checks the visible season again and locks the series and season mapping while inserting the
 request. It rechecks saved episode order and applied numbering in that transaction. If a

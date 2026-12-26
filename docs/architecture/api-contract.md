@@ -2185,9 +2185,12 @@ prevents concurrent active requests for the same media, but terminal requests no
 longer hold that uniqueness key. Safe automatic retries require a durable client
 request identity across terminal states. The web mutation disables retries.
 
-A series request can name its seasons (`seasons` on `POST /api/v2/requests`);
-series detail lists the regular seasons with availability and request coverage;
-requests carry `seasons`, `season_progress` and the `partially_available` state;
+A series request can name its seasons (`seasons` on `POST /api/v2/requests`).
+Series detail lists the regular seasons with availability and request coverage.
+When `requires_season_selection` is true, clients must name at least one season.
+The server already has a copy above the viewer’s quality limit, and no aired
+season is available to select by default.
+Requests carry `seasons`, `season_progress` and the `partially_available` state.
 `GET /api/v2/requests/status` advertises `season_requests_supported`.
 
 While a request downloads, requests, their targets and the title detail's
@@ -2257,8 +2260,9 @@ by TMDB ID, under the `watchlist` tag:
   viewer can see has the title by the IDs the server holds, it reads the
   title's IMDb and TVDB IDs from TMDB. If TMDB cannot answer, the request is
   still withdrawn, and the answer is `503 dependency_unavailable` only when the
-  library watchlist has an item of the same media type with an IMDb or TVDB ID
-  and no TMDB ID, which may be this title. Like `deleteWatchlistEntry`, it answers
+  library watchlist has a possible match of that media type. This includes items
+  with only IMDb or TVDB IDs and series with a TVDB ID even when their TMDB ID
+  differs. Like `deleteWatchlistEntry`, it answers
   `409 conflict` and keeps a library entry it cannot tell apart from a new one
   with the same added time; the request may already have been withdrawn.
 

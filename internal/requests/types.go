@@ -520,7 +520,8 @@ type MediaDetail struct {
 	Request             RequestState      `json:"request"`
 	// Seasons lists a series' regular seasons with their library
 	// availability and whether the active request covers them.
-	Seasons []RequestSeason `json:"-"`
+	Seasons                 []RequestSeason `json:"-"`
+	RequiresSeasonSelection bool            `json:"-"`
 }
 
 type CreateRequestInput struct {

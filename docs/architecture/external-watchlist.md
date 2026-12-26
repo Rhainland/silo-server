@@ -278,13 +278,16 @@ not request.
 The entry is saved first and the request step runs after it, so a refused or
 failed request never loses the entry, and a repeated add is a no-op once either
 step has succeeded. Removing the title withdraws a request the watchlist made
-while it is still withdrawable and drops the profile's follows. Removing a
-library item from the watchlist (`DELETE /api/v2/watchlist/{item_id}`, or a
+while it is still withdrawable. Removing a separate title entry also drops
+the profile’s follows. Removing a library item from the watchlist
+(`DELETE /api/v2/watchlist/{item_id}`, or a
 provider removal that sync applies) withdraws the profile’s own unsent
 watchlist requests and preserves independent follows. The server checks the
-item’s TMDB IDs and matches IMDb and TVDB IDs using the catalog’s title
-identity rules. It withdraws before removal and checks again afterwards for
-requests created during removal. It reads candidate request IDs before
+item’s current and former TMDB IDs and matches IMDb and TVDB IDs using the
+catalog’s identity rules even if the library was disabled after the add.
+If the profile still has a separate entry for the title, removing a library
+item leaves that title’s request open. Otherwise the server withdraws before
+removal and checks again afterwards for requests created during removal. It reads candidate request IDs before
 rechecking membership so a later add keeps its new request. An item that is
 absent at the initial check touches no request. A session another app's key
 opened removes the item without withdrawing, and so do an API key whose scopes
@@ -371,11 +374,11 @@ match one visible library item by the IDs the add uses: TMDB, IMDb and TVDB
 A removal first looks for the title by the given TMDB ID and the IDs a stored
 title kept. Only when no watchlist tracks the title and no visible library item
 matches does it read the title's IMDb and TVDB IDs from TMDB and look again,
-because the listed item may carry no TMDB ID. If TMDB cannot answer, it still
-withdraws the request under the given ID. It then answers `503` if the profile's
-library watchlist has an item of the same media type with an IMDb or TVDB ID
-and no TMDB ID (`ListsItemWithoutTMDBID`), since that may be the title, and
-`204` otherwise.
+because the listed item may match by another ID. If TMDB cannot answer, the
+server still withdraws the request under the given ID. It answers `503` when
+the profile’s library watchlist includes a possible match of the same media
+type and `204` otherwise. An item with only IMDb or TVDB IDs can match. So can
+a series with a different TMDB ID, since TVDB takes precedence for series.
 
 `GET /api/v2/requests/status` advertises `watchlist_titles_supported`,
 which is false while requests are off (the

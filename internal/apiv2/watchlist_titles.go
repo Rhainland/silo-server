@@ -44,9 +44,9 @@ type WatchlistTitleService interface {
 	// matched answers whether the viewer may see a library item that has the
 	// title, listed or not.
 	ObserveWatchlistTitle(ctx context.Context, viewer handlers.PersonalListViewer, title watchlist.TitleIDs) (observed *watchlist.Observation, matched bool, err error)
-	// ListsItemWithoutTMDBID answers whether the viewer's library watchlist
-	// has an item of the media type known only by its IMDb or TVDB ID.
-	ListsItemWithoutTMDBID(ctx context.Context, viewer handlers.PersonalListViewer, mediaType string) (bool, error)
+	// WatchlistNeedsExternalIDs answers whether a listed item could match by
+	// IMDb or TVDB despite no match by TMDB ID.
+	WatchlistNeedsExternalIDs(ctx context.Context, viewer handlers.PersonalListViewer, mediaType string) (bool, error)
 	// WatchlistTitleChanged answers whether an observed entry, in either form,
 	// has been removed or replaced since.
 	WatchlistTitleChanged(ctx context.Context, viewer handlers.PersonalListViewer, observed *watchlist.Observation) (bool, error)
@@ -164,7 +164,7 @@ func registerWatchlistTitles(reg *Registry) {
 	Register(reg, Operation{Operation: add, Class: ClassProfileScoped, ServiceBacked: true, DemoRestricted: true, RetrySafety: RetrySafetyNonRetryable, Origins: grantedWatchlistTitle}, reg.addWatchlistTitle)
 
 	remove := humaOp(http.MethodDelete, Prefix+"/watchlist/titles/{media_type}/{tmdb_id}", opDeleteWatchlistTitle, "watchlist",
-		"Remove a title from the acting profile's watchlist by its current or a former TMDB ID, from the library watchlist too, and withdraw the request the watchlist made for it while nothing has been sent. A session another app's key opened removes the entry and withdraws nothing. An absent entry succeeds, but automatic retries can repeat provider and refresh effects. When neither a watchlist nor a library item the viewer can see has the title by the IDs the server holds, its IMDb and TVDB IDs are read from TMDB. If TMDB cannot answer, the request is still withdrawn, and the response is 503 dependency_unavailable only when the library watchlist has an item of the same media type with an IMDb or TVDB ID and no TMDB ID, which may be this title. If the server cannot distinguish a reorder from a new library watchlist entry with the same added time, it keeps the entry and returns 409 conflict. The request may already have been withdrawn. Refresh the watchlist and retry only if the viewer still wants to remove the title.")
+		"Remove a title from the acting profile's watchlist by its current or a former TMDB ID, from the library watchlist too, and withdraw the request the watchlist made for it while nothing has been sent. A session another app's key opened removes the entry and withdraws nothing. An absent entry succeeds, but automatic retries can repeat provider and refresh effects. When neither a watchlist nor a library item the viewer can see has the title by the IDs the server holds, its IMDb and TVDB IDs are read from TMDB. If TMDB cannot answer, the request is still withdrawn, and the response is 503 dependency_unavailable only when the library watchlist has a possible match of the same media type. This can be an item with an IMDb or TVDB ID and no TMDB ID, or a series with a TVDB ID even if its TMDB ID differs. If the server cannot distinguish a reorder from a new library watchlist entry with the same added time, it keeps the entry and returns 409 conflict. The request may already have been withdrawn. Refresh the watchlist and retry only if the viewer still wants to remove the title.")
 	remove.DefaultStatus = http.StatusNoContent
 	remove.Errors = []int{http.StatusConflict}
 	Register(reg, Operation{Operation: remove, Class: ClassProfileScoped, ServiceBacked: true, DemoRestricted: true, RetrySafety: RetrySafetyNonRetryable, Origins: grantedWatchlistTitle}, reg.deleteWatchlistTitle)
@@ -438,7 +438,7 @@ func (reg *Registry) watchlistTitleSnapshot(ctx context.Context, rv mediarequest
 //
 // The title is looked for by the IDs the server holds. Only when no watchlist
 // tracks it and no library item the viewer may see has it does TMDB supply its
-// IMDb and TVDB IDs, for an item that carries no TMDB ID. When TMDB cannot
+// IMDb and TVDB IDs, for an item that may match by another ID. When TMDB cannot
 // answer, the requests are still withdrawn, and the delete fails only if the
 // library watchlist lists such an item, which may be this title.
 func (reg *Registry) deleteWatchlistTitle(ctx context.Context, in *WatchlistTitleInput) (*struct{}, error) {
@@ -468,7 +468,7 @@ func (reg *Registry) deleteWatchlistTitle(ctx context.Context, in *WatchlistTitl
 	}
 	slog.WarnContext(ctx, "reading a title's external ids for its watchlist removal failed", "component", "watchlist",
 		"media_type", in.MediaType, "tmdb_id", in.TMDBID, "error", lookupErr)
-	missed, err := reg.deps.WatchlistTitles.ListsItemWithoutTMDBID(ctx, viewer, in.MediaType)
+	missed, err := reg.deps.WatchlistTitles.WatchlistNeedsExternalIDs(ctx, viewer, in.MediaType)
 	if err != nil {
 		return nil, serviceProblem(err)
 	}
@@ -508,13 +508,19 @@ func (reg *Registry) removeObservedWatchlistTitle(ctx context.Context, viewer ha
 			return reg.deps.WatchlistTitles.WatchlistTitleChanged(ctx, viewer, observed)
 		}
 	}
-	if err := reg.withdrawWatchlistRequests(ctx, rv, title.MediaType, ids, changed); err != nil {
+	withdraw := func(skip func() (bool, error)) error {
+		if observed != nil && observed.Library != nil && observed.EntryVersion == "" {
+			return reg.deps.WatchlistRequests.WithdrawLibraryWatchlistRequests(ctx, rv, observed.Library.MediaItemID, skip)
+		}
+		return reg.withdrawWatchlistRequests(ctx, rv, title.MediaType, ids, skip)
+	}
+	if err := withdraw(changed); err != nil {
 		return requestProblem(err)
 	}
 	if err := reg.deps.WatchlistTitles.RemoveWatchlistTitle(ctx, viewer, title.MediaType, title.TMDBID, observed); err != nil {
 		return serviceProblem(err)
 	}
-	if err := reg.withdrawWatchlistRequests(ctx, rv, title.MediaType, ids, stillListed); err != nil {
+	if err := withdraw(stillListed); err != nil {
 		return requestProblem(err)
 	}
 	return nil

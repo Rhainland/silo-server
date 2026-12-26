@@ -378,8 +378,10 @@ requests. `missing_seasons_requestable` on the feature status reports the same
 answer. Only the series detail offers the missing seasons: search, discover and
 recommendation cards report a series the viewer may play any of as available.
 A series held only above the viewer's playback-quality limit follows the same
-rule on every surface: requestable when its seasons are, otherwise
-`already_available`.
+rule on every surface. The viewer can request it if the server can fetch
+seasons. If TMDB lists no regular seasons, the detail page offers no request.
+If none has aired, the viewer must pick at least one. The detail response
+signals this with `requires_season_selection`.
 
 Submission applies the rule per request. A season request for a series outside
 the library goes to its server as usual. One for a series in the library goes
@@ -425,8 +427,10 @@ the next pass. A server that counts the copy it already has as the delivery
 would hold the target for good, and a sent request cannot be withdrawn. So the
 first pass that sees a target reported done while the library holds what was
 asked for only above the ceiling writes that reason to the target's
-`last_error`, and 24 hours later the target fails with it (`heldTooLong`). The
-reason is cleared, and the 24 hours start over, when the server takes the
+`last_error`, and 24 hours later the target fails with it (`heldTooLong`). The submission
+response can start the timer. If the server stops reporting the target,
+reconciliation still checks the library and the timer. The reason is cleared,
+and the 24 hours start over, when the server takes the
 completion back or the library no longer has that copy. An admin can then retry or close the request. If
 it delivered nothing, the library still completes it when a version the
 requester may play arrives within 30 days. If its 4K target completed, the HD

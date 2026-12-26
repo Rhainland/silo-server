@@ -195,9 +195,9 @@ func (h *PersonalDataHandler) ObserveWatchlistTitle(ctx context.Context, viewer 
 	return entry, matched, nil
 }
 
-// ListsItemWithoutTMDBID reports whether the viewer's library watchlist has an
-// item of the media type known only by its IMDb or TVDB ID.
-func (h *PersonalDataHandler) ListsItemWithoutTMDBID(ctx context.Context, viewer PersonalListViewer, mediaType string) (bool, error) {
+// WatchlistNeedsExternalIDs reports whether a watchlist item could match
+// by IMDb or TVDB when its TMDB ID did not match.
+func (h *PersonalDataHandler) WatchlistNeedsExternalIDs(ctx context.Context, viewer PersonalListViewer, mediaType string) (bool, error) {
 	titles, err := h.titlesOrError()
 	if err != nil {
 		return false, err
@@ -214,7 +214,7 @@ func (h *PersonalDataHandler) ListsItemWithoutTMDBID(ctx context.Context, viewer
 	for i, entry := range entries {
 		itemIDs[i] = entry.MediaItemID
 	}
-	lists, err := titles.HasItemWithoutTMDBID(ctx, mediaType, itemIDs)
+	lists, err := titles.NeedsExternalIDs(ctx, mediaType, itemIDs)
 	if err != nil {
 		return false, apiError(http.StatusInternalServerError, "internal_error", "Failed to check watchlist")
 	}

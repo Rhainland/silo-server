@@ -116,6 +116,20 @@ func TestDeleteWatchlistTitleWhileTMDBIsDownDB(t *testing.T) {
 					}
 				})
 			}
+			t.Run("series with a different TMDB ID", func(t *testing.T) {
+				item := "series:tvdb-" + suffix
+				mustExec(t, pool, `INSERT INTO media_items(content_id,type,title,tmdb_id,tvdb_id) VALUES($1,'series','Series',$2,$3)`, item, strconv.Itoa(base+6), strconv.Itoa(base+7))
+				t.Cleanup(func() { mustExec(t, pool, `DELETE FROM media_items WHERE content_id=$1`, item) })
+				mustExec(t, pool, `INSERT INTO media_item_libraries(content_id,media_folder_id) VALUES($1,$2)`, item, folder)
+				if _, err := store.AddToWatchlist(ctx, "viewer", item); err != nil {
+					t.Fatal(err)
+				}
+				reg := Registry{deps: Dependencies{PersonalLists: h, WatchlistTitles: h, WatchlistRequests: &failedIDLookup{WatchlistRequestService: service}}}
+				_, err := reg.deleteWatchlistTitle(ctx, &WatchlistTitleInput{MediaType: "series", TMDBID: base + 8})
+				if problem, ok := errors.AsType[*Problem](err); !ok || problem.Status != TypeDependencyUnavailable.Status {
+					t.Errorf("delete = %v, want a dependency error until TVDB identity can be checked", err)
+				}
+			})
 		})
 	}
 }

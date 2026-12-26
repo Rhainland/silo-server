@@ -95,21 +95,33 @@ func TestLibraryWatchlistWithdrawalDB(t *testing.T) {
 			reg := Registry{deps: Dependencies{PersonalLists: h.PersonalDataHandler, WatchlistTitles: h, WatchlistRequests: requests.NewService(withHook, nil, nil)}}
 			folder := seedLibrary(t, pool, "withdraw-"+suffix)
 			viewer := requests.Viewer{UserID: user, ProfileID: "viewer"}
-			for i, scenario := range []string{"imdb", "follow", "readd", "card-readd", "replace-before-delete", "reorder", "same-import-time", "conflict", "card-reorder", "card-replace-before-withdrawal"} {
+			for i, scenario := range []string{"imdb", "follow", "readd", "card-readd", "replace-before-delete", "reorder", "same-import-time", "conflict", "card-reorder", "card-replace-before-withdrawal", "card-former-id", "card-current-id", "disabled-imdb", "separate-title"} {
 				t.Run(scenario, func(t *testing.T) {
 					item := "movie:" + suffix + scenario
-					id := 760000000 + user*10 + i
+					id := 760000000 + user*20 + i
 					imdb := fmt.Sprintf("tt%d", id)
 					tmdb := strconv.Itoa(id)
 					if scenario == "conflict" {
 						tmdb = strconv.Itoa(id + 1)
 					}
-					if scenario == "imdb" {
+					if scenario == "imdb" || scenario == "disabled-imdb" {
 						tmdb = ""
+					}
+					deleteID, former := id, 0
+					if scenario == "card-former-id" {
+						former = id + 1000000
+						deleteID = former
+					} else if scenario == "card-current-id" {
+						former = id
+						deleteID = id + 1000000
+						tmdb = strconv.Itoa(deleteID)
 					}
 					mustExec(t, pool, `INSERT INTO media_items(content_id,type,title,tmdb_id,imdb_id) VALUES($1,'movie','Movie',$2,$3)`, item, tmdb, imdb)
 					t.Cleanup(func() { mustExec(t, pool, `DELETE FROM media_items WHERE content_id=$1`, item) })
 					mustExec(t, pool, `INSERT INTO media_item_libraries(content_id,media_folder_id) VALUES($1,$2)`, item, folder)
+					if former != 0 {
+						mustExec(t, pool, `INSERT INTO stale_media_ids (content_id,provider,provider_id) VALUES ($1,'tmdb',$2)`, item, strconv.Itoa(former))
+					}
 					addedAt := time.Now().UTC().Add(-time.Hour)
 					add := func() {
 						if _, err := store.AddToWatchlistAt(ctx, "viewer", item, addedAt); err != nil {
@@ -170,7 +182,18 @@ func TestLibraryWatchlistWithdrawalDB(t *testing.T) {
 							create(item + "-new")
 						}
 					}
-					deleteDuringWithdrawal(t, ctx, &reg, backend, scenario, item, id)
+					if scenario == "disabled-imdb" {
+						mustExec(t, pool, `UPDATE media_folders SET enabled=false WHERE id=$1`, folder)
+						t.Cleanup(func() { mustExec(t, pool, `UPDATE media_folders SET enabled=true WHERE id=$1`, folder) })
+					}
+					if scenario == "separate-title" {
+						titles := watchlist.NewTitles(pool, items, stores, nil, nil)
+						_, _, err := titles.AddSnapshot(ctx, watchlist.Viewer{UserID: user, ProfileID: "viewer"}, watchlist.Snapshot{MediaType: "movie", TMDBID: id, Title: "Movie"}, addedAt)
+						if err != nil {
+							t.Fatal(err)
+						}
+					}
+					deleteDuringWithdrawal(t, ctx, &reg, backend, scenario, item, deleteID)
 					if on, err := store.InWatchlist(ctx, "viewer", item); err != nil || on != readded {
 						t.Fatalf("item listed = %v, err = %v", on, err)
 					}
@@ -229,9 +252,9 @@ func checkWithdrawal(t *testing.T, repo *requests.Repository, viewer requests.Vi
 		}
 		return
 	}
-	if scenario == "conflict" {
+	if scenario == "conflict" || scenario == "separate-title" {
 		if req, err := repo.GetRequest(ctx, item); err != nil || req.Outcome != requests.OutcomeActive {
-			t.Fatalf("different TMDB title canceled: %v", err)
+			t.Fatalf("unrelated request canceled: %v", err)
 		}
 		return
 	}

@@ -114,6 +114,8 @@ type RequestMediaDetail struct {
 	Request             RequestMediaState        `json:"request"`
 	InWatchlist         bool                     `json:"in_watchlist" doc:"Whether the title is on the viewing profile's watchlist, as a watchlist title or through its catalog item" example:"false"`
 	Seasons             []RequestMediaSeason     `json:"seasons" doc:"Series: the regular seasons (specials excluded) with library availability and request coverage; empty for movies"`
+
+	RequiresSeasonSelection bool `json:"requires_season_selection,omitempty" doc:"When true, choose at least one season. The server already holds this series above the viewer's quality limit and has no aired season to select by default."`
 }
 
 // RequestMediaSeason is one season of a series on its detail document.
@@ -1036,7 +1038,7 @@ func requestMediaDetailOf(d *mediarequests.MediaDetail) RequestMediaDetail {
 		Networks: NonNil(d.Networks), Cast: cast, Director: d.Director, Creators: NonNil(d.Creators),
 		Recommendations: requestMediaResultsOf(d.Recommendations), Availability: string(d.Availability),
 		LibraryContentID: d.LibraryContentID, Request: requestMediaStateOf(d.Request),
-		Seasons: requestMediaSeasonsOf(d.Seasons),
+		Seasons: requestMediaSeasonsOf(d.Seasons), RequiresSeasonSelection: d.RequiresSeasonSelection,
 	}
 }
 

@@ -1291,7 +1291,7 @@ func newChiRouter(deps Dependencies) chi.Router {
 			requestSvc.SetTVDBIDResolver(tvdbResolver)
 		}
 		if viewerResolver != nil {
-			requestSvc.SetEntitlementResolver(scopeEntitlementResolver{resolver: viewerResolver})
+			AttachRequestEntitlements(requestSvc, viewerResolver, deps.DB)
 		}
 		// Request lifecycle notifications (submitted / approved / declined):
 		// server-channel broadcasts plus personal deliveries to the requester
@@ -1529,11 +1529,6 @@ func newChiRouter(deps Dependencies) chi.Router {
 		if watchlistTitles != nil {
 			personalDataHandler.SetWatchlistTitles(watchlistTitles)
 			watchlistTitles.SetEffects(personalDataHandler)
-			if watchSync, ok := deps.WatchProviderService.(interface {
-				SetWatchlistTitles(watchsync.WatchlistTitles)
-			}); ok {
-				watchSync.SetWatchlistTitles(watchlistTitles.WatchSync(nil))
-			}
 		}
 		personalDataHandler.EventsHub = deps.EventsHub
 		if dispatcher, ok := deps.WatchProviderService.(handlers.LocalListEventDispatcher); ok {

@@ -216,6 +216,9 @@ func TestPluginCompletionOfAForcedUHDTargetStands(t *testing.T) {
 			got := map[Quality]Status{}
 			for _, target := range targets {
 				got[target.Quality] = target.Status
+				if target.Quality == Quality1080p && target.LastError != msgOnlyAboveLimit {
+					t.Errorf("submission lost the hold on the HD target: %q", target.LastError)
+				}
 			}
 			if got[Quality1080p] != StatusQueued || got[Quality2160p] != StatusCompleted {
 				t.Fatalf("target statuses = %v, want HD queued and 4K completed", got)
@@ -535,6 +538,7 @@ func TestHeldCompletionFailsOnceItIsStuck(t *testing.T) {
 	}{
 		{"movie held for an hour", movie, time.Hour, true, false, StatusCompleted, StatusQueued, true},
 		{"movie held for a day", movie, 25 * time.Hour, true, false, StatusCompleted, StatusFailed, true},
+		{"router stops returning the held target", movie, 25 * time.Hour, true, false, "", StatusFailed, true},
 		{"season held for a day", season, 25 * time.Hour, true, false, StatusCompleted, StatusFailed, true},
 		// Its server said done with the same raw status before the hold began:
 		// all through the download, or while the season was in no version yet.
@@ -565,8 +569,11 @@ func TestHeldCompletionFailsOnceItIsStuck(t *testing.T) {
 			svc := seasonService(store, presence)
 			svc.Now = func() time.Time { return now }
 			svc.SetEntitlementResolver(userCeilings{standardUser: "1080p"})
-			svc.SetRouterProvider(&fakeRouterProvider{seasonCapable: map[int]bool{1: true}, statuses: []RouterTargetStatus{
-				{Quality: Quality1080p, ConnectionID: "router-1", Status: tc.reported, ExternalStatus: "imported"}}})
+			router := &fakeRouterProvider{seasonCapable: map[int]bool{1: true}}
+			if tc.reported != "" {
+				router.statuses = []RouterTargetStatus{{Quality: Quality1080p, ConnectionID: "router-1", Status: tc.reported, ExternalStatus: "imported"}}
+			}
+			svc.SetRouterProvider(router)
 			// A second pass must not fail a hold the first one just saw begin.
 			for range 2 {
 				if _, err := svc.ReconcileRequests(t.Context(), 10); err != nil {
@@ -649,6 +656,7 @@ func TestUnreadableCeilingDefersSendingAHeldMovie(t *testing.T) {
 func TestSeriesHeldOnlyIn4KIsNotRequestedWholeWithoutSeasons(t *testing.T) {
 	for name, detail := range map[string]*tmdb.MediaDetail{
 		"TMDB is down":           nil,
+		"no regular season":      {ID: 95396, MediaType: "tv", Title: "Severance"},
 		"TMDB lists no air date": {ID: 95396, MediaType: "tv", Title: "Severance", Seasons: []tmdb.SeasonSummary{{Number: 1}}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -656,6 +664,15 @@ func TestSeriesHeldOnlyIn4KIsNotRequestedWholeWithoutSeasons(t *testing.T) {
 			presence := severanceS1InUHDOnly()
 			presence.uhdOnly = map[MediaType]map[int]bool{MediaTypeSeries: {95396: true}}
 			svc := qualityTestService(store, presence, &fakeTMDBClient{detail: detail})
+			if detail != nil {
+				got, err := svc.GetDetail(t.Context(), testViewer(standardUser), MediaTypeSeries, 95396)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got.Request.Requestable != (len(detail.Seasons) > 0) {
+					t.Errorf("requestable with %d selectable seasons = %v", len(detail.Seasons), got.Request.Requestable)
+				}
+			}
 			_, err := svc.CreateRequest(t.Context(), testViewer(standardUser), CreateRequestInput{MediaType: MediaTypeSeries, TMDBID: 95396, Title: "Severance"})
 			if !errors.Is(err, ErrAlreadyAvailable) || len(store.created) != 0 {
 				t.Fatalf("create = %v with %d requests, want already available and none", err, len(store.created))
