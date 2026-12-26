@@ -180,6 +180,25 @@ func TestFavoriteMovieKeepsPageMembership(t *testing.T) {
 	}
 }
 
+// The recent favorites window contains only a series. The full catalog also
+// has an older favorite movie, beyond the window used for rating sorts.
+type recentSeriesFavorite struct{ mockUserDataService }
+
+func (*recentSeriesFavorite) ListFavorites(context.Context, *Session, int, int) ([]upstreamListItem, error) {
+	return []upstreamListItem{{ContentID: "series", Type: "series"}}, nil
+}
+
+func TestFavoriteCountMatchesRatingSortedPage(t *testing.T) {
+	h, _ := newMixedBrowseHandler(&mixedBrowseMovies{})
+	h.userData = &recentSeriesFavorite{}
+	const path = "/Items?IncludeItemTypes=Movie&Filters=IsFavorite&SortBy=CommunityRating"
+	page := performItemsRequest(t, h, path+"&Limit=1")
+	count := performItemsRequest(t, h, path+"&Limit=0")
+	if count.TotalRecordCount != page.TotalRecordCount {
+		t.Errorf("favorites count %d differs from page total %d", count.TotalRecordCount, page.TotalRecordCount)
+	}
+}
+
 // Favorites and Ids lookups are unions across a mixed IncludeItemTypes too, so
 // the favorite or named episodes come back beside the movies (#4546).
 func TestFavoritesAndIdsWithEpisodeAndOtherTypesIncludeEpisodes(t *testing.T) {

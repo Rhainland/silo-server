@@ -80,6 +80,7 @@ func (perItemDetails) GetItemDetailsByIDs(context.Context, *Session, []string, *
 type detailBatchFixture struct {
 	tracer             *detailBatchTracer
 	token              string
+	otherLibrary       string
 	batched, perItem   *detailCallCounter
 	batchedH, perItemH http.Handler
 	requests           []detailBatchRequest
@@ -113,7 +114,7 @@ func newDetailBatchFixture(tb testing.TB) *detailBatchFixture {
 	tb.Cleanup(pool.Close)
 
 	prefix := fmt.Sprintf("jf-detail-batch-%d-", time.Now().UnixNano())
-	userID, movieLibrary := seedDetailBatchLibrary(tb, pool, prefix)
+	userID, movieLibrary, otherLibrary := seedDetailBatchLibrary(tb, pool, prefix)
 	users := pgstore.NewPostgresProvider(pool)
 	engine, err := policy.NewEngine(ctx, policy.WithEvalTimeout(time.Minute))
 	if err != nil {
@@ -145,6 +146,7 @@ func newDetailBatchFixture(tb testing.TB) *detailBatchFixture {
 		})
 	}
 	f.batchedH, f.perItemH = router(f.batched), router(f.perItem)
+	f.otherLibrary = codec.EncodeIntID(EncodedIDLibrary, int64(otherLibrary))
 
 	ids := make([]string, 0, 7)
 	for _, id := range []string{"movie-0", "series-0-season", "series-1-episode-2", "missing", "series-2", "movie-1", "movie-2"} {
@@ -207,8 +209,9 @@ func newDetailBatchFixture(tb testing.TB) *detailBatchFixture {
 // holding four series of two episodes each with the first one watched (two
 // years ago for series 0, within the last hour for the rest), and a movie
 // library holding three movies, all but movie 1 favorites, all with artwork and
-// two credits, and returns the user's and the movie library's ids.
-func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (int, int) {
+// two credits. Movie 0 also belongs to a second movie library outside the
+// profile's scope. It returns the user ID and both movie library IDs.
+func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (int, int, int) {
 	tb.Helper()
 	ctx := context.Background()
 	exec := func(sql string, args ...any) {
@@ -217,7 +220,7 @@ func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (i
 			tb.Fatalf("exec %q: %v", sql, err)
 		}
 	}
-	var userID, seriesLibrary, movieLibrary int
+	var userID, seriesLibrary, movieLibrary, otherLibrary int
 	if err := pool.QueryRow(ctx, `INSERT INTO users (username, email, password_hash, role) VALUES ($1, $2, '', 'user') RETURNING id`, prefix+"user", prefix+"user@example.test").Scan(&userID); err != nil {
 		tb.Fatalf("seed user: %v", err)
 	}
@@ -225,7 +228,7 @@ func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (i
 	for _, library := range []struct {
 		kind string
 		id   *int
-	}{{"series", &seriesLibrary}, {"movies", &movieLibrary}} {
+	}{{"series", &seriesLibrary}, {"movies", &movieLibrary}, {"movies", &otherLibrary}} {
 		if err := pool.QueryRow(ctx, `INSERT INTO media_folders (type, name, enabled) VALUES ($1, $2, TRUE) RETURNING id`, library.kind, prefix+library.kind).Scan(library.id); err != nil {
 			tb.Fatalf("seed library: %v", err)
 		}
@@ -233,7 +236,7 @@ func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (i
 	tb.Cleanup(func() {
 		_, _ = pool.Exec(context.Background(), `DELETE FROM media_files WHERE media_folder_id = ANY($1)`, []int{seriesLibrary, movieLibrary})
 		_, _ = pool.Exec(context.Background(), `DELETE FROM media_items WHERE content_id LIKE $1`, prefix+"%")
-		_, _ = pool.Exec(context.Background(), `DELETE FROM media_folders WHERE id = ANY($1)`, []int{seriesLibrary, movieLibrary})
+		_, _ = pool.Exec(context.Background(), `DELETE FROM media_folders WHERE id = ANY($1)`, []int{seriesLibrary, movieLibrary, otherLibrary})
 		_, _ = pool.Exec(context.Background(), `DELETE FROM people WHERE name LIKE $1`, prefix+"%")
 	})
 	people := [2]int64{}
@@ -252,7 +255,14 @@ func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (i
 	if err != nil {
 		tb.Fatalf("ForUser: %v", err)
 	}
-	if err := store.CreateProfile(ctx, userstore.Profile{ID: "profile-1", Name: "Viewer"}); err != nil {
+	// Library restrictions apply only to secondary profiles.
+	if err := store.CreateProfile(ctx, userstore.Profile{ID: "primary", Name: "Primary"}); err != nil {
+		tb.Fatalf("create primary profile: %v", err)
+	}
+	if err := store.CreateProfile(ctx, userstore.Profile{
+		ID: "profile-1", Name: "Viewer",
+		LibraryRestrictionsEnabled: true, AllowedLibraryIDs: []int{seriesLibrary, movieLibrary},
+	}); err != nil {
 		tb.Fatalf("CreateProfile: %v", err)
 	}
 	seasons, episodes, files := catalog.NewSeasonRepository(pool), catalog.NewEpisodeRepository(pool), scanner.NewFileRepository(pool)
@@ -300,7 +310,8 @@ func seedDetailBatchLibrary(tb testing.TB, pool *pgxpool.Pool, prefix string) (i
 		}
 	}
 	exec(`INSERT INTO media_item_backdrops (content_id, ordinal, path, source_path) VALUES ($1, 1, 'local/' || $1 || '/cc/backdrop/original.r1.webp', 'file:///media/fanart-1.jpg')`, prefix+"movie-0")
-	return userID, movieLibrary
+	exec(`INSERT INTO media_item_libraries (content_id, media_folder_id) VALUES ($1, $2)`, prefix+"movie-0", otherLibrary)
+	return userID, movieLibrary, otherLibrary
 }
 
 func (f *detailBatchFixture) serve(tb testing.TB, h http.Handler, path string) []byte {
@@ -359,5 +370,14 @@ func TestCompatDetailBatchesMatchPerItemDB(t *testing.T) {
 	}
 	if count.TotalRecordCount != 2 || len(count.Items) != 0 || f.batched.batch != 0 || f.batched.perItem != 0 {
 		t.Errorf("count-only favorites: total %d, %d items, %d batch and %d per-item lookups, want only the total of 2", count.TotalRecordCount, len(count.Items), f.batched.batch, f.batched.perItem)
+	}
+
+	body = f.serve(t, f.batchedH, "/Items?Filters=IsFavorite&IncludeItemTypes=Movie&Recursive=true&Fields=MediaSources,People&ParentId="+f.otherLibrary)
+	var other queryResultDTO
+	if err := json.Unmarshal(body, &other); err != nil {
+		t.Fatal(err)
+	}
+	if other.TotalRecordCount != 0 || len(other.Items) != 0 {
+		t.Errorf("favorites outside the profile's libraries: got %d items, total %d, want an empty page", len(other.Items), other.TotalRecordCount)
 	}
 }

@@ -3367,8 +3367,7 @@ func (h *ItemsHandler) handleFavoriteItems(w http.ResponseWriter, r *http.Reques
 	}
 	// Favorites below come from media_items, which holds no episodes, so a list
 	// naming Episode beside other types takes the mixed browse (#4546).
-	// The same browse handles Limit=0 without loading a page of details.
-	if _, ok := h.mixedEpisodeBrowser(query); ok || query.countOnly {
+	if _, ok := h.mixedEpisodeBrowser(query); ok {
 		h.handleBrowseItems(w, r, session, query)
 		return
 	}
@@ -3383,18 +3382,25 @@ func (h *ItemsHandler) handleFavoriteItems(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	// The catalog can count a SQL favorites page without loading its rows.
+	// Other sorts need the same candidate IDs as the page, even for Limit=0.
+	if (query.countOnly || !h.catalogUserState) && favoriteBrowseFiltersSupportedBySQL(query) {
+		h.handleBrowseItems(w, r, session, query)
+		return
+	}
+
 	// Push the supported browse filters (type, library, sort, genre, name
 	// prefix, max content rating) into a single SQL query that JOINs
 	// user_favorites with media_items. This replaces the legacy fetch-all-
 	// then-filter path that pulled up to 10,000 favorites into memory before
 	// applying browse filters (audit 2026-05-01 §3.6 / catalog SQL plan
 	// task 4.2).
-	if !h.catalogUserState && favoriteBrowseFiltersSupportedBySQL(query) {
-		h.handleBrowseItems(w, r, session, query)
-		return
-	}
 	if favoriteItemsNeedBrowseFilters(query) && h.browseRepo != nil && favoriteBrowseFiltersSupportedBySQL(query) {
 		access := h.resolveAccessFilter(r.Context(), session)
+		if query.parentLibraryID > 0 && !narrowAccessToLibrary(&access, query.parentLibraryID) {
+			writeJSONWithETag(w, r, emptyQueryResult(query.startIndex))
+			return
+		}
 		filters := catalog.BrowseFavoritesFilters{
 			UserID:             session.StreamAppUserID,
 			ProfileID:          session.ProfileID,
@@ -3448,17 +3454,11 @@ func (h *ItemsHandler) handleFavoriteItems(w http.ResponseWriter, r *http.Reques
 			})
 			return
 		}
-		params := buildBrowseParams(query)
-		params.Del("offset")
-		params.Set("offset", strconv.Itoa(query.startIndex))
-		params.Set("content_ids", strings.Join(contentIDs, ","))
-		result, browseErr := h.content.BrowseItems(r.Context(), session, params)
-		if browseErr != nil {
-			writeCompatUpstreamError(w, browseErr)
-			return
-		}
-
-		h.writeFavoritesPage(w, r, session, query, result.Items, result.Total)
+		// Browse and count the same favorites. Keep the default favorites
+		// page size when Limit is omitted, even on an Ids browse.
+		query.specificIDs = contentIDs
+		query.limitDefaulted = false
+		h.handleBrowseItems(w, r, session, query)
 		return
 	}
 
