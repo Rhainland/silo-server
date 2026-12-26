@@ -163,6 +163,23 @@ func TestViewerCollectionCountsStatementBudgetDB(t *testing.T) {
 		t.Fatalf("a rule edit left the previous rule's quality count in use: %v", err)
 	}
 
+	// A scan elsewhere can update the quality counts before a full
+	// recount of the edited rule. An empty collection stays visible.
+	empty := json.RawMessage(fmt.Sprintf(`{"library_ids":[%d],"media_scope":"movie","match":"all","groups":[{"match":"all","rules":[{"field":"content_rating","op":"is","value":"G"}]}]}`, library))
+	if err := repo.Update(ctx, UpdateLibraryCollectionInput{ID: changed, QueryDefinition: empty}); err != nil {
+		t.Fatal(err)
+	}
+	refresher.RefreshLibraries(ctx, []int{library + 1})
+	viewer := AccessFilter{MaxPlaybackQuality: "2160p"}
+	collections, err = repo.ListVisibleByIDs(ctx, []string{changed}, viewer)
+	if err != nil || len(collections) != 1 {
+		t.Fatalf("reading the edited collection: %v", err)
+	}
+	counts, err := repo.ViewerCollectionCounts(ctx, collections, viewer)
+	if err != nil || counts[changed].HidesMembers || counts[changed].Count != 0 {
+		t.Fatalf("an unrelated scan hid a globally empty collection: %v (%v)", counts, err)
+	}
+
 	// Counts of a limit nobody has any more go, or they would be out of date
 	// once somebody has it again.
 	if _, err := pool.Exec(ctx, `DELETE FROM users WHERE username LIKE $1`, prefix+"%"); err != nil {

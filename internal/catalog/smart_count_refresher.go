@@ -97,9 +97,17 @@ func (r *SmartCountRefresher) refreshMatching(ctx context.Context, libraryIDs []
 		errs++
 	}
 	playableChanged := len(ceilings) > 0 && libraryIDs != nil && r.mayHoldMovies(ctx, libraryIDs)
+	// After a rule edit, the total may still belong to the old rule. An
+	// unrelated scan can reuse it only once a full recount has recorded
+	// a matching count for this generation. Otherwise keep counting live.
 	rows, err := r.Pool.Query(ctx, `
-		SELECT id, query_definition, item_count_cached
-		FROM library_collections
+		SELECT id, query_definition,
+		       CASE WHEN smart_rule_generation = 0 OR EXISTS (
+		           SELECT 1 FROM library_collection_quality_counts kept
+		           WHERE kept.collection_id = lc.id AND kept.rule_generation = lc.smart_rule_generation
+		             AND kept.total = lc.item_count_cached
+		       ) THEN item_count_cached ELSE 0 END
+		FROM library_collections lc
 		WHERE collection_type = 'smart'
 	`)
 	if err != nil {
@@ -353,7 +361,7 @@ func (r *SmartCountRefresher) refreshCount(ctx context.Context, id string, defJS
 		UPDATE library_collections
 		SET item_count_cached = $1, item_count_cached_at = NOW()
 		WHERE id = $2 AND collection_type = 'smart' AND query_definition = $3 AND item_count_cached IS DISTINCT FROM $1
-	`, total, id, defJSON); err != nil {
+	`, total, id, string(defJSON)); err != nil {
 		return fmt.Errorf("update cache: %w", err)
 	}
 	return r.refreshPlayableCounts(ctx, id, defJSON, ceilings, total)
@@ -379,7 +387,7 @@ func (r *SmartCountRefresher) refreshPlayableCounts(ctx context.Context, id stri
 			ON CONFLICT (collection_id, quality) DO UPDATE
 			SET total = EXCLUDED.total, playable = EXCLUDED.playable, rule_generation = EXCLUDED.rule_generation
 			WHERE kept.rule_generation IS NULL OR kept.rule_generation <= EXCLUDED.rule_generation
-		`, id, quality, total, playable, defJSON); err != nil {
+		`, id, quality, total, playable, string(defJSON)); err != nil {
 			return fmt.Errorf("update count by quality: %w", err)
 		}
 	}

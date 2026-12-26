@@ -182,7 +182,7 @@ func TestStoredCollectionMembersFollowTheQualityCeilingDB(t *testing.T) {
 	}
 	browse := catalog.NewBrowseRepository(pool)
 	h := &ItemsHandler{
-		content:      &directContentService{browseRepo: browse, accessFilter: viewer},
+		content:      &directContentService{browseRepo: browse, accessFilter: viewer, folderRepo: catalog.NewFolderRepository(pool)},
 		mapper:       newMapper(NewResourceIDCodec(), &config.Config{}),
 		browseRepo:   browse,
 		collections:  catalog.NewLibraryCollectionRepository(pool),
@@ -197,6 +197,17 @@ func TestStoredCollectionMembersFollowTheQualityCeilingDB(t *testing.T) {
 	if err != nil || len(items) != 1 {
 		t.Errorf("read by ID = %v (%v), want the movie", items, err)
 	}
+	// Mixed Ids requests select media and box sets separately. Naming a
+	// box set must not add a movie its parent collection leaves out.
+	h.codec = NewResourceIDCodec()
+	parent := h.codec.EncodeStringID(EncodedIDCollection, prefix)
+	path := "/Items?ParentId=" + parent + "&IncludeItemTypes=Movie&Ids=" + h.codec.EncodeStringID(EncodedIDItem, hd) + "," + h.codec.EncodeStringID(EncodedIDItem, uhd) + "," + parent
+	query := h.parseItemsQuery(httptest.NewRequest(http.MethodGet, path, nil))
+	ids, err := h.filteredSpecificMediaIDs(ctx, session, query)
+	if err != nil || len(ids) != 1 || ids[0] != hd {
+		t.Errorf("mixed Ids under a collection = %v (%v), want only %s", ids, err, hd)
+	}
+
 	genre := httptest.NewRecorder()
 	h.handleNameItem(genre, httptest.NewRequest(http.MethodGet, "/", nil), session, baseItemDTO{Name: uhd}, "genres")
 	if genre.Code != http.StatusOK {

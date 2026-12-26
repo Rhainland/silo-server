@@ -3589,11 +3589,15 @@ func (h *ItemsHandler) handleSearchItems(w http.ResponseWriter, r *http.Request,
 	})
 }
 
+func (q itemsQuery) filtersNamedItems() bool {
+	return q.hasIntersectingFilters() || q.hasItemTypeFilter || q.isFavorite || q.isPlayed != nil || q.isResumable || q.searchTerm != ""
+}
+
 func (h *ItemsHandler) handleSpecificItems(w http.ResponseWriter, r *http.Request, session *Session, query itemsQuery) {
 	// Jellyfin returns every named item when Limit is absent, so neither path
 	// below applies parseItemsQuery's default page size, which is for item
 	// browsing. The catalog browse still caps a page at compatBrowseMaxLimit.
-	if len(query.specificCollectionIDs) == 0 && !idsRequestCollectionsView(r) && (query.hasIntersectingFilters() || query.hasItemTypeFilter || query.isFavorite || query.isPlayed != nil || query.isResumable || query.searchTerm != "" || query.sortExplicit) {
+	if len(query.specificCollectionIDs) == 0 && !idsRequestCollectionsView(r) && (query.filtersNamedItems() || query.sortExplicit) {
 		if query.limitDefaulted {
 			query.limit, query.limitDefaulted = len(query.specificIDs), false
 		}
@@ -4882,7 +4886,17 @@ func (h *ItemsHandler) filteredSpecificMediaIDs(ctx context.Context, session *Se
 	if len(query.specificIDs) == 0 || query.hasItemTypeFilter && len(query.itemTypes) == 0 {
 		return nil, nil
 	}
-	if !query.hasIntersectingFilters() && !query.hasItemTypeFilter && !query.isFavorite && query.isPlayed == nil && !query.isResumable && query.searchTerm == "" {
+	// Mixed media and BoxSet lookups bypass handleBrowseItems. Apply the
+	// same collection membership check before treating these as named IDs.
+	filtered := query.filtersNamedItems()
+	if query.parentCollectionID != "" && (filtered || query.sortExplicit) {
+		scoped, ok, err := h.idsUnderParent(ctx, session, query)
+		if err != nil || !ok {
+			return nil, err
+		}
+		query = scoped
+	}
+	if !filtered {
 		return query.specificIDs, nil
 	}
 	selected := query.specificIDs
