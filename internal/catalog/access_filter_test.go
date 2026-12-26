@@ -132,7 +132,7 @@ func TestQualityCeilingAddsNoLookupToListings(t *testing.T) {
 			return plan.fromClause + plan.whereClause
 		},
 		"filter values": func(f AccessFilter) string {
-			_, where, _, _ := filterWhereClause(BrowseFilters{LibraryID: 2, LibraryIDs: f.AllowedLibraryIDs, DisabledLibraryIDs: f.DisabledLibraryIDs, MaxPlaybackQuality: f.MaxPlaybackQuality})
+			_, where, _, _ := filterWhereClause(BrowseFilters{LibraryIDs: f.AllowedLibraryIDs, DisabledLibraryIDs: f.DisabledLibraryIDs, MaxPlaybackQuality: f.MaxPlaybackQuality})
 			return where
 		},
 		"calendar": func(f AccessFilter) string {

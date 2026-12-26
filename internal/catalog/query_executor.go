@@ -63,6 +63,8 @@ type QueryExecutor struct {
 	// it. Only a restore reading an old backup sets it; it runs those rules
 	// unindexed.
 	InlineRulePredicates bool
+	// historySource joins the profile's own plays, including removed titles.
+	historySource bool
 	// cursorPage is set on forCursorPage's copy.
 	cursorPage bool
 	// listedTitles is set on withListedMatches' copy.
@@ -490,6 +492,9 @@ func (e *QueryExecutor) buildPreviewPagePlan(
 			e.pagesByDateAdded(def, libraryIDs),
 		)
 		libraryScopeHandledInBaseRelation = handled
+		if e.historySource && !handled && !libraryScopeEmpty {
+			baseRelation = episodeHistoryBaseRelation
+		}
 	}
 	if strings.TrimSpace(baseRelation) == "" {
 		baseRelation = mediaItemsBaseRelation
@@ -580,10 +585,9 @@ func (e *QueryExecutor) buildPreviewPagePlan(
 		argIdx += len(libScopeArgs)
 		rowAccess = access.CeilingChecked()
 	} else if baseRelation == mediaItemsBaseRelation {
-		// No library named or denied: a media item must still belong to one.
 		// Other relations (episodes, the search cursor's pre-filtered union)
 		// carry their own membership.
-		conditions = append(conditions, inSomeLibraryUnderCeiling("mi.content_id", access, argBinder(&args, &argIdx)))
+		conditions = append(conditions, listingMembershipWhere(e.historySource, access, argBinder(&args, &argIdx)))
 		rowAccess = access.CeilingChecked()
 	}
 	if libraryScopeEmpty {

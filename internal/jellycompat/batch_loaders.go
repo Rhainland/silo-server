@@ -32,17 +32,17 @@ type libraryMembershipChecker interface {
 // itemRepoForBatchLoader is the subset of *catalog.ItemRepository used by
 // ItemsHandler. Defined as an interface so tests can substitute a counting
 // fake without standing up a Postgres pool. The compatPool() == nil fallback
-// uses GetByIDsWithAccess to push library/rating gating into a single SQL
+// uses GetListedByIDsWithAccess to push library/rating gating into a single SQL
 // statement instead of a per-item EnsureAccessible loop (audit 2026-05-01 §3.3).
 type itemRepoForBatchLoader interface {
 	GetByIDs(ctx context.Context, contentIDs []string) ([]*models.MediaItem, error)
-	GetByIDsWithAccess(ctx context.Context, contentIDs []string, access catalog.AccessFilter) ([]*models.MediaItem, error)
+	GetListedByIDsWithAccess(ctx context.Context, contentIDs []string, access catalog.AccessFilter) ([]*models.MediaItem, error)
 	GetItemsInLibrary(ctx context.Context, contentIDs []string, libraryID int) (map[string]bool, error)
 }
 
 // episodeRepoForBatchLoader is the subset of *catalog.EpisodeRepository used
 // by ItemsHandler. Episode access in the compatPool() == nil fallback is
-// gated through the parent series item via GetByIDsWithAccess on media_items.
+// gated through the parent series item via GetListedByIDsWithAccess on media_items.
 type episodeRepoForBatchLoader interface {
 	GetByIDs(ctx context.Context, contentIDs []string) ([]*models.Episode, error)
 	HasFilesByIDs(ctx context.Context, contentIDs []string) (map[string]bool, error)
@@ -126,7 +126,7 @@ func (h *ItemsHandler) loadCompatItemsByContentIDsFallback(ctx context.Context, 
 		}
 	}
 
-	items, err := h.itemRepo.GetByIDsWithAccess(ctx, contentIDs, access)
+	items, err := h.itemRepo.GetListedByIDsWithAccess(ctx, contentIDs, access.ForPersonalRecords())
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ func applyCompatLibraryAccess(
 	if access.AllowedLibraryIDs != nil && len(access.AllowedLibraryIDs) == 0 {
 		return false
 	}
-	catalog.ApplyLibraryAccessFilter(keyColumn, *access, conditions, args, argIdx)
+	catalog.ApplyListedLibraryAccessFilter(keyColumn, *access, conditions, args, argIdx)
 	return true
 }
 
@@ -177,10 +177,11 @@ func applyCompatLibraryAccess(
 // by ID and the profile's own history, so a movie above the viewer's
 // playback-quality ceiling stays: the ceiling hides movies from discovery only.
 func applyCompatItemAccess(access catalog.AccessFilter, libraryID *int, alias string, conditions *[]string, args *[]any, argIdx *int) bool {
+	access = access.ForPersonalRecords()
 	if !applyCompatLibraryAccess(&access, libraryID, alias+".content_id", conditions, args, argIdx) {
 		return false
 	}
-	catalog.ApplySectionAccessFilter(alias, access.ForPersonalRecords(), conditions, args, argIdx)
+	catalog.ApplySectionAccessFilter(alias, access, conditions, args, argIdx)
 	return true
 }
 
@@ -483,7 +484,7 @@ func (h *ItemsHandler) fetchCompatEpisodeTargetsByContentIDsFallback(ctx context
 
 	// Single query that gates series-level access (libraries + rating) instead
 	// of a per-series EnsureAccessible loop (audit 2026-05-01 §3.3).
-	seriesItems, err := h.itemRepo.GetByIDsWithAccess(ctx, seriesIDs, access)
+	seriesItems, err := h.itemRepo.GetListedByIDsWithAccess(ctx, seriesIDs, access)
 	if err != nil {
 		return nil, err
 	}
