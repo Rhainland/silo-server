@@ -1563,11 +1563,11 @@ func (f *fakeStore) UpdateIntegration(_ context.Context, in Integration) (*Integ
 	return nil, ErrNotFound
 }
 
-func (f *fakeStore) LibraryWatchlistRequestIDs(ctx context.Context, viewer Viewer, itemID string) ([]string, error) {
+func (f *fakeStore) LibraryWatchlistRequestIDs(ctx context.Context, viewer Viewer, itemID string, titleIDs []int) ([]string, error) {
 	reqs, err := f.ListProfileWatchlistRequests(ctx, viewer.UserID, viewer.ProfileID)
 	var ids []string
 	for _, req := range reqs {
-		if fakePresenceContentID(req.MediaType, req.TMDBID) == itemID {
+		if fakePresenceContentID(req.MediaType, req.TMDBID) == itemID || slices.Contains(titleIDs, req.TMDBID) {
 			ids = append(ids, req.ID)
 		}
 	}

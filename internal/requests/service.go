@@ -3068,8 +3068,10 @@ func (s *Service) recordTargets(ctx context.Context, req Request, actor Viewer, 
 		status = completion.reported(ctx, s, rt.Quality, StatusQueued, status)
 		message := rt.Message
 		if rt.Status == StatusCompleted && status == StatusQueued {
-			if above, ok := completion.onlyAboveLimit(ctx, s, rt.Quality); ok && above {
+			if above, ok := completion.onlyAboveLimit(ctx, s, rt.Quality); above {
 				message = msgOnlyAboveLimit
+			} else if !ok || completion.err != nil {
+				message = msgCheckCompletion
 			}
 		}
 		if status == StatusFailed {
@@ -3477,6 +3479,19 @@ func idleServer(fc *fulfillContext, mediaType MediaType, q Quality) bool {
 // heldTooLong). When the library cannot be read, the other statuses are still
 // applied and the error is returned afterwards.
 func (s *Service) applyTargetStatuses(ctx context.Context, check *completionCheck, targets []Target, statuses []RouterTargetStatus) (reconcileChange, error) {
+	// If a server reports completion only once, recheck that report until
+	// a fresh status supersedes it. A missing response is not a retraction.
+	for _, target := range targets {
+		if !awaitingCompletion(target) {
+			continue
+		}
+		if slices.ContainsFunc(statuses, func(st RouterTargetStatus) bool {
+			return st.Quality == target.Quality && st.ConnectionID == target.IntegrationID && st.Status != ""
+		}) {
+			continue
+		}
+		statuses = append(statuses, RouterTargetStatus{Quality: target.Quality, ConnectionID: target.IntegrationID, Status: StatusCompleted})
+	}
 	change := reconcileUnchanged
 	answered := make([]bool, len(targets))
 	for _, st := range statuses {
@@ -3498,7 +3513,7 @@ func (s *Service) applyTargetStatuses(ctx context.Context, check *completionChec
 		// hold is the live target's last_error after this pass. unheld is the
 		// one it has without msgOnlyAboveLimit.
 		hold, unheld := target.LastError, target.LastError
-		if unheld == msgOnlyAboveLimit {
+		if awaitingCompletion(*target) {
 			unheld = ""
 		}
 		switch {
@@ -3507,7 +3522,10 @@ func (s *Service) applyTargetStatuses(ctx context.Context, check *completionChec
 		case st.Status == StatusCompleted && newStatus == target.Status:
 			above, ok := check.onlyAboveLimit(ctx, s, target.Quality)
 			switch {
-			case !ok:
+			case !ok || check.err != nil:
+				if !awaitingCompletion(*target) {
+					hold = msgCheckCompletion
+				}
 			case !above:
 				hold = unheld
 			case check.heldTooLong(ctx, s, *target):
@@ -3552,16 +3570,6 @@ func (s *Service) applyTargetStatuses(ctx context.Context, check *completionChec
 	for i, target := range targets {
 		if answered[i] {
 			continue
-		}
-		if isLiveTarget(target) && target.LastError == msgOnlyAboveLimit {
-			failed, err := check.recheckUnansweredHold(ctx, s, target)
-			if err != nil {
-				return reconcileUnchanged, err
-			}
-			if failed {
-				change = mergeReconcileChange(change, StatusFailed)
-				continue
-			}
 		}
 		// Without a router there was no progress poll to settle.
 		if s.router == nil {

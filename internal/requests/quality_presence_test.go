@@ -538,6 +538,7 @@ func TestHeldCompletionFailsOnceItIsStuck(t *testing.T) {
 	}{
 		{"movie held for an hour", movie, time.Hour, true, false, StatusCompleted, StatusQueued, true},
 		{"movie held for a day", movie, 25 * time.Hour, true, false, StatusCompleted, StatusFailed, true},
+		{"playable copy arrives while router is silent", movie, time.Hour, true, true, "", StatusCompleted, false},
 		{"router stops returning the held target", movie, 25 * time.Hour, true, false, "", StatusFailed, true},
 		{"season held for a day", season, 25 * time.Hour, true, false, StatusCompleted, StatusFailed, true},
 		// Its server said done with the same raw status before the hold began:
@@ -705,5 +706,33 @@ func TestPagesSurviveUnreadableSeasonSupport(t *testing.T) {
 	}
 	if _, err := svc.CreateRequest(t.Context(), viewer, CreateRequestInput{MediaType: MediaTypeSeries, TMDBID: 95396, Title: "Severance", Seasons: []int{1}}); err == nil || errors.Is(err, ErrAlreadyAvailable) {
 		t.Fatalf("create = %v, want the lookup failure", err)
+	}
+}
+
+// A completion can be reported exactly once while the library's season
+// counts cannot be read. The next pass has no new status to apply.
+func TestRecheckSingleCompletionAfterSeasonReadFailure(t *testing.T) {
+	store := newFakeStore()
+	req := Request{ID: "r1", MediaType: MediaTypeSeries, TMDBID: 95396, Seasons: []int{1}, Status: StatusDownloading, Outcome: OutcomeActive, RequestedByUserID: standardUser, RequestedByProfileID: "profile"}
+	store.requests[req.ID] = &req
+	target, err := store.CreateTarget(t.Context(), Target{RequestID: req.ID, Quality: Quality1080p, Status: StatusDownloading, UpdatedAt: time.Now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	presence := severanceInLibrary()
+	presence.seasonErr = errors.New("season read failed")
+	svc := qualityTestService(store, presence, &fakeTMDBClient{})
+	_, err = svc.applyTargetStatuses(t.Context(), newCompletionCheck(req, nil), []Target{target}, []RouterTargetStatus{{Quality: Quality1080p, Status: StatusCompleted}})
+	if !errors.Is(err, presence.seasonErr) {
+		t.Fatalf("completion check returned %v", err)
+	}
+	presence.seasonErr = nil
+	store.candidates = []*Request{&req}
+	if _, err := svc.ReconcileRequests(t.Context(), 10); err != nil {
+		t.Fatal(err)
+	}
+	targets, _ := store.ListTargets(t.Context(), req.ID)
+	if targets[0].Status != StatusCompleted {
+		t.Fatalf("target is %s after the season read recovered", targets[0].Status)
 	}
 }

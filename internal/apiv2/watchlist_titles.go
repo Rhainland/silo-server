@@ -78,7 +78,7 @@ type WatchlistRequestService interface {
 	WatchlistTitleDetail(ctx context.Context, viewer mediarequests.Viewer, mediaType mediarequests.MediaType, tmdbID int) (*tmdb.MediaDetail, error)
 	TitleExternalIDs(ctx context.Context, mediaType mediarequests.MediaType, tmdbID int) (imdbID string, tvdbID int, err error)
 	RequestFromWatchlist(ctx context.Context, viewer mediarequests.Viewer, title mediarequests.WatchlistTitle) (mediarequests.RequestState, error)
-	WithdrawLibraryWatchlistRequests(ctx context.Context, viewer mediarequests.Viewer, itemID string, stillListed func() (bool, error)) error
+	WithdrawLibraryWatchlistRequests(ctx context.Context, viewer mediarequests.Viewer, itemID string, stillListed func() (bool, error), titleIDs ...int) error
 	WithdrawWatchlistRequests(ctx context.Context, viewer mediarequests.Viewer, mediaType mediarequests.MediaType, ids []int, stillListed func() (bool, error)) error
 	WatchlistRequestStates(ctx context.Context, viewer mediarequests.Viewer, titles []mediarequests.WatchlistTitle) (map[mediarequests.WatchlistKey]mediarequests.RequestState, error)
 }
@@ -510,7 +510,7 @@ func (reg *Registry) removeObservedWatchlistTitle(ctx context.Context, viewer ha
 	}
 	withdraw := func(skip func() (bool, error)) error {
 		if observed != nil && observed.Library != nil && observed.EntryVersion == "" {
-			return reg.deps.WatchlistRequests.WithdrawLibraryWatchlistRequests(ctx, rv, observed.Library.MediaItemID, skip)
+			return reg.deps.WatchlistRequests.WithdrawLibraryWatchlistRequests(ctx, rv, observed.Library.MediaItemID, skip, ids...)
 		}
 		return reg.withdrawWatchlistRequests(ctx, rv, title.MediaType, ids, skip)
 	}

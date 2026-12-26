@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/jackc/pgx/v5"
 
@@ -19,11 +20,11 @@ import (
 // After removal, snapshot the request IDs before checking membership. Even
 // when an add commits just after that check, its new request cannot be in the
 // snapshot. SetOutcome checks each original request under its row lock.
-func (s *Service) WithdrawLibraryWatchlistRequests(ctx context.Context, viewer Viewer, itemID string, stillListed func() (bool, error)) error {
+func (s *Service) WithdrawLibraryWatchlistRequests(ctx context.Context, viewer Viewer, itemID string, stillListed func() (bool, error), titleIDs ...int) error {
 	if err := validateViewer(viewer); err != nil {
 		return err
 	}
-	ids, err := s.store.LibraryWatchlistRequestIDs(ctx, viewer, itemID)
+	ids, err := s.store.LibraryWatchlistRequestIDs(ctx, viewer, itemID, titleIDs)
 	if err != nil {
 		return err
 	}
@@ -45,12 +46,18 @@ func (s *Service) WithdrawLibraryWatchlistRequests(ctx context.Context, viewer V
 // LibraryWatchlistRequestIDs preserves direct TMDB matches (including former
 // IDs). When a request matches only by IMDb or TVDB, apply the same provider
 // precedence as the add so a conflicting movie ID cannot cancel another title.
-func (r *Repository) LibraryWatchlistRequestIDs(ctx context.Context, viewer Viewer, itemID string) ([]string, error) {
+func (r *Repository) LibraryWatchlistRequestIDs(ctx context.Context, viewer Viewer, itemID string, titleIDs []int) ([]string, error) {
 	kind, aliases, err := catalog.ItemProviderAliasesOn(ctx, r.pool, itemID)
 	if err != nil || len(aliases) == 0 {
 		return nil, err
 	}
 	var tmdb, imdb, tvdb []string
+	// A shared title can remember a remap the catalog has not learned.
+	for _, id := range titleIDs {
+		if id > 0 {
+			tmdb = append(tmdb, strconv.Itoa(id))
+		}
+	}
 	for _, a := range aliases {
 		switch a.Provider {
 		case contentid.ProviderTMDB:

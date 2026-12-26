@@ -429,9 +429,10 @@ first pass that sees a target reported done while the library holds what was
 asked for only above the ceiling writes that reason to the target's
 `last_error`, and 24 hours later the target fails with it (`heldTooLong`). The submission
 response can start the timer. If the server stops reporting the target,
-reconciliation still checks the library and the timer. The reason is cleared,
-and the 24 hours start over, when the server takes the
-completion back or the library no longer has that copy. An admin can then retry or close the request. If
+reconciliation still checks the library and the timer. Once a playable copy
+arrives, that earlier report completes the target. If the library check fails,
+Silo keeps the report for the next pass without starting a new timer. If the
+server retracts the report, Silo clears the reason and resets the timer. An admin can then retry or close the request. If
 it delivered nothing, the library still completes it when a version the
 requester may play arrives within 30 days. If its 4K target completed, the HD
 one needs a retry.

@@ -2,7 +2,6 @@ package requests
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -317,30 +316,13 @@ func (c *completionCheck) heldTooLong(ctx context.Context, s *Service, target Ta
 	return err == nil && !playable
 }
 
-// A router may report completion only once, even in the submission response.
-// Recheck the saved hold without inferring a delivery from a silent router.
-// If the only copy goes away, a later report must start a fresh hold.
-func (c *completionCheck) recheckUnansweredHold(ctx context.Context, s *Service, target Target) (bool, error) {
-	ceiling, known := s.requesterPresenceQuality(ctx, c.req)
-	if !known || c.err != nil {
-		return false, nil
-	}
-	held, err := s.heldAtAnyQuality(ctx, c.req)
-	if err != nil {
-		return false, err
-	}
-	status, message := target.Status, ""
-	if held && ceiling != "" && !c.stands {
-		if !c.heldTooLong(ctx, s, target) {
-			return false, c.err
-		}
-		status, message = StatusFailed, msgOnlyAboveLimit
-	}
-	_, err = s.store.UpdateTargetStatus(ctx, target.ID, status, "", "", message, Viewer{})
-	if errors.Is(err, ErrInvalidState) {
-		return false, nil
-	}
-	return status == StatusFailed, err
+// A router can report completion only once, even in the submission
+// response. Remember it across a transient read error without starting the
+// 24-hour timer until the library confirms an above-limit copy.
+const msgCheckCompletion = "the download server reports this as done, but the library check could not finish"
+
+func awaitingCompletion(t Target) bool {
+	return isLiveTarget(t) && (t.LastError == msgOnlyAboveLimit || t.LastError == msgCheckCompletion)
 }
 
 // heldAtAnyQuality reports whether the library fulfills req with every version

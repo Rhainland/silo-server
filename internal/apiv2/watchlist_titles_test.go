@@ -141,7 +141,7 @@ func (f *fakeWatchlistRequests) WithdrawWatchlistRequests(_ context.Context, _ m
 	return nil
 }
 
-func (f *fakeWatchlistRequests) WithdrawLibraryWatchlistRequests(_ context.Context, _ mediarequests.Viewer, itemID string, _ func() (bool, error)) error {
+func (f *fakeWatchlistRequests) WithdrawLibraryWatchlistRequests(_ context.Context, _ mediarequests.Viewer, itemID string, _ func() (bool, error), _ ...int) error {
 	f.withdrawnItems = append(f.withdrawnItems, itemID)
 	return nil
 }

@@ -95,7 +95,7 @@ func TestLibraryWatchlistWithdrawalDB(t *testing.T) {
 			reg := Registry{deps: Dependencies{PersonalLists: h.PersonalDataHandler, WatchlistTitles: h, WatchlistRequests: requests.NewService(withHook, nil, nil)}}
 			folder := seedLibrary(t, pool, "withdraw-"+suffix)
 			viewer := requests.Viewer{UserID: user, ProfileID: "viewer"}
-			for i, scenario := range []string{"imdb", "follow", "readd", "card-readd", "replace-before-delete", "reorder", "same-import-time", "conflict", "card-reorder", "card-replace-before-withdrawal", "card-former-id", "card-current-id", "disabled-imdb", "separate-title"} {
+			for i, scenario := range []string{"imdb", "follow", "readd", "card-readd", "replace-before-delete", "reorder", "same-import-time", "conflict", "card-reorder", "card-replace-before-withdrawal", "card-former-id", "card-current-id", "disabled-imdb", "separate-title", "card-shared-title"} {
 				t.Run(scenario, func(t *testing.T) {
 					item := "movie:" + suffix + scenario
 					id := 760000000 + user*20 + i
@@ -108,10 +108,24 @@ func TestLibraryWatchlistWithdrawalDB(t *testing.T) {
 						tmdb = ""
 					}
 					deleteID, former := id, 0
-					if scenario == "card-former-id" {
+					switch scenario {
+					case "card-shared-title":
+						tmdb = strconv.Itoa(id + 1000000)
+						imdb = ""
+						if err := store.CreateProfile(ctx, userstore.Profile{ID: "other", Name: "Other"}); err != nil {
+							t.Fatal(err)
+						}
+						titles := watchlist.NewTitles(pool, items, stores, nil, nil)
+						other := watchlist.Viewer{UserID: user, ProfileID: "other"}
+						entry, _, err := titles.AddSnapshot(ctx, other, watchlist.Snapshot{MediaType: "movie", TMDBID: id, Title: "Movie"}, time.Now())
+						if err != nil {
+							t.Fatal(err)
+						}
+						mustExec(t, pool, `INSERT INTO watchlist_title_aliases(title_id,media_type,provider,provider_id) VALUES($1,'movie','tmdb',$2)`, entry.Title.ID, tmdb)
+					case "card-former-id":
 						former = id + 1000000
 						deleteID = former
-					} else if scenario == "card-current-id" {
+					case "card-current-id":
 						former = id
 						deleteID = id + 1000000
 						tmdb = strconv.Itoa(deleteID)
