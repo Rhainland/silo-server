@@ -167,6 +167,19 @@ func (*favoriteMoviesUserData) ListFavorites(context.Context, *Session, int, int
 	return []upstreamListItem{{ContentID: "movie-1", Type: "movie", Title: "Movie 1"}}, nil
 }
 
+func TestFavoriteMovieKeepsPageMembership(t *testing.T) {
+	h, _ := newMixedBrowseHandler(&mixedBrowseMovies{})
+	// ListFavorites returns the movie, but a later lookup sees it removed.
+	h.userData = &favoriteMoviesUserData{}
+	result := performItemsRequest(t, h, "/Items?IncludeItemTypes=Movie&Filters=IsFavorite&Fields=People&SortBy=CommunityRating")
+	if len(result.Items) != 1 {
+		t.Fatalf("got %d favorites, want one movie", len(result.Items))
+	}
+	if data := result.Items[0].UserData; data == nil || !data.IsFavorite {
+		t.Fatalf("movie on favorites page lost its favorite flag: %+v", data)
+	}
+}
+
 // Favorites and Ids lookups are unions across a mixed IncludeItemTypes too, so
 // the favorite or named episodes come back beside the movies (#4546).
 func TestFavoritesAndIdsWithEpisodeAndOtherTypesIncludeEpisodes(t *testing.T) {

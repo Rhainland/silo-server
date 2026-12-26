@@ -3296,7 +3296,17 @@ func (h *ItemsHandler) handleBrowseItems(w http.ResponseWriter, r *http.Request,
 // targets of a mixed browse.
 func (h *ItemsHandler) browseItemDTOs(ctx context.Context, session *Session, query itemsQuery, page []upstreamListItem, mixed bool, mixedTargets map[string]compatEpisodeTarget) ([]baseItemDTO, error) {
 	contentIDs := contentIDsFromListItems(page)
-	favorites, progress, err := resolveUserStateForContentIDs(ctx, session, h.userData, contentIDs)
+	// A favorites page already established membership. A second read could
+	// contradict the page if another client removes a favorite in between.
+	var favorites map[string]bool
+	if !query.isFavorite {
+		var err error
+		favorites, err = resolveFavoritesForContentIDs(ctx, session, h.userData, contentIDs)
+		if err != nil {
+			return nil, err
+		}
+	}
+	progress, err := resolveProgressForContentIDs(ctx, session, h.userData, contentIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -3324,9 +3334,10 @@ func (h *ItemsHandler) browseItemDTOs(ctx context.Context, session *Session, que
 
 	items := make([]baseItemDTO, 0, len(page))
 	for _, item := range page {
+		isFavorite := query.isFavorite || favorites[item.ContentID]
 		if query.needsDetailFields {
 			if detail, ok := detailsByID[item.ContentID]; ok && detail != nil {
-				dto := h.mapper.itemFromDetailWithFields(*detail, favorites[detail.ContentID], progress[detail.ContentID], query.requestedFields)
+				dto := h.mapper.itemFromDetailWithFields(*detail, isFavorite, progress[detail.ContentID], query.requestedFields)
 				if _, paged := mixedTargets[detail.ContentID]; libraryParentID != "" && !paged {
 					dto.ParentID = libraryParentID
 				}
@@ -3337,7 +3348,7 @@ func (h *ItemsHandler) browseItemDTOs(ctx context.Context, session *Session, que
 				continue
 			}
 		}
-		dto := h.mapper.itemFromList(item, favorites[item.ContentID], progress[item.ContentID], query.requestedFields)
+		dto := h.mapper.itemFromList(item, isFavorite, progress[item.ContentID], query.requestedFields)
 		if _, paged := mixedTargets[item.ContentID]; libraryParentID != "" && !paged {
 			dto.ParentID = libraryParentID
 		}
