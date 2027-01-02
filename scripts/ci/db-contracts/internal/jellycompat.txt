@@ -4,6 +4,9 @@
 # from a series the viewer can't open.
 ./internal/jellycompat TestEpisodeNamesItsOwnSeasonDB
 
+# Jellyfin apps would get series back when they ask a smart collection for
+# playable items, or miss a movie that ended up in a series library.
+./internal/jellycompat TestFolderExclusionInSmartCollectionsAndSeriesLibraryDB
 # Seek previews and skip buttons answer for the wrong file or the wrong part of
 # a split movie, or serve an audiobook the Jellyfin API refuses.
 ./internal/jellycompat TestItemVersionsMatchTheDetailDB

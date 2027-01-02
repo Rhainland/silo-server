@@ -95,6 +95,9 @@
 ./internal/catalog TestSemanticCoverageKeepsTitlesWithoutEmbeddingDB
 # A library page lists titles of another library.
 ./internal/catalog TestSingleLibraryCursorPagesStayInLibraryDB
+# Jellyfin apps would get titles a smart collection's limit left out, or titles
+# the viewer may not see.
+./internal/catalog TestSmartCollectionFolderFilterAndNamedLookupKeepItsMembersDB
 # Viewers see a title from a wrong match, lose a translated description, or
 # can't search for a title they see.
 ./internal/catalog TestUpsertDescriptionsForIdentityDB
