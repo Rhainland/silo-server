@@ -129,9 +129,12 @@ that does not answer either, or a link whose own target lies there, because
 reading below a hung mount never returns.
 The theme song step and the matching, sidecar and seek preview steps that run
 after the scan leave out the files below them too (`ScanResult.OfflineDirs`,
-`pathscope.WithOffline`). A video whose seek preview links there keeps the state
-last seen. Matching that runs while the scan is still going does not leave them
-out.
+`pathscope.WithOffline`). Only files whose own path lies below an offline
+directory are left out: for a title that also has files on a healthy mount, or a
+healthy video whose NFO or local artwork links into the hung mount, the sidecar
+check and match retry can still read that mount and wait on it. A video whose
+seek preview links there keeps the state last seen. Matching that runs while the
+scan is still going does not leave them out.
 
 One case is an absence, not a failure: a scan scoped to a folder below a library
 root (a monitor or webhook scan of a deleted movie or series folder) whose
@@ -140,7 +143,10 @@ directory, so its titles leave the library as they would on a full library scan
 (`scopeRootVanished`). A folder whose parent is gone too, or that sits below a
 dangling symlink, stays protected, and the library root's own probes still apply
 to that scan. A folder that held another configured library root stays protected
-until a full library scan, because a lost mount looks the same.
+on a scoped scan because a lost mount looks the same; after a full library scan,
+files in that folder outside the inner root can be marked missing, while files
+below the inner root stay protected as long as that root is configured and
+unreachable.
 
 Playback marks a file too: a start, replan, or media request on the API server
 that finds the file gone hides it at once instead of waiting for a scan. It
