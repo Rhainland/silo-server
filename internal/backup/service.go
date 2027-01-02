@@ -129,9 +129,6 @@ type Service struct {
 	stores  blobStores
 	starter TaskStarter
 
-	toolsMu sync.Mutex
-	tools   map[int]Tools
-
 	pendingMu sync.Mutex
 	pending   *pendingRun
 
@@ -458,7 +455,7 @@ func (s *Service) backup(ctx context.Context, prep backupPrep, kind Kind, starte
 	if err != nil {
 		return RunResult{}, err
 	}
-	tools, err := s.findTools(ctx, major)
+	tools, err := s.opts.FindTools(ctx, major)
 	if err != nil {
 		return RunResult{}, err
 	}
@@ -625,29 +622,6 @@ func (s *Service) serverID(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("server identity %q cannot name a backup folder", id)
 	}
 	return id, nil
-}
-
-// findTools caches a discovery for the process, per server major: the database
-// server can be upgraded while this process runs. Programs too old for the
-// server are not cached, since an interrupted discovery can miss the right ones.
-func (s *Service) findTools(ctx context.Context, serverMajor int) (Tools, error) {
-	s.toolsMu.Lock()
-	defer s.toolsMu.Unlock()
-	if tools, ok := s.tools[serverMajor]; ok {
-		return tools, nil
-	}
-	tools, err := s.opts.FindTools(ctx, serverMajor)
-	if err != nil {
-		return Tools{}, err
-	}
-	if CheckToolsFor(tools, serverMajor) != nil {
-		return tools, nil
-	}
-	if s.tools == nil {
-		s.tools = map[int]Tools{}
-	}
-	s.tools[serverMajor] = tools
-	return tools, nil
 }
 
 // checkFreeSpace requires 1.5 times the previous backup plus 1 GB free on a

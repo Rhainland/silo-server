@@ -326,7 +326,7 @@ func (s *Service) toolWarnings(ctx context.Context, listing *Listing) {
 	if s.opts.Pool != nil {
 		major, _ = ServerMajor(ctx, s.opts.Pool)
 	}
-	tools, err := s.findTools(ctx, major)
+	tools, err := s.opts.FindTools(ctx, major)
 	if err != nil {
 		listing.Warnings = append(listing.Warnings, Warning{Code: WarningToolsMissing, Message: "pg_dump is not installed on this server."})
 		return
