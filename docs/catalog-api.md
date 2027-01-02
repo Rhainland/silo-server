@@ -274,6 +274,52 @@ the person without `prefetch` when the user actually opens them.
 the server accepts the parameter. Check it first: `/api/v2` rejects unknown query
 parameters, so an older server answers a prefetch read with `422`.
 
+## A person's titles outside the library
+
+`GET /api/v2/catalog/people/{id}/missing-titles` (`listPersonMissingTitles`)
+lists the movies and series TMDB credits a person on that no enabled library on
+the server has. A person the viewer cannot see answers `404`, as person detail does.
+
+The list exists only where the viewer can use requests. Read
+`GET /api/v2/capabilities/person-missing-titles` and hide the list, and anything
+that leads to it, unless `state` is `available` and `allowed` is `true`:
+
+| Requests are | Capability | List |
+|---|---|---|
+| on | `state: available`, `allowed: true` | `200` |
+| off for the server | `state: disabled`, `allowed: false` | `409 capability_disabled` |
+| off for this viewer | `state: available`, `allowed: false` | `403 permission_denied` |
+
+"Off for this viewer" follows `allowed` in `GET /api/v2/requests/status`: the
+account, its access group or limits, or the profile is blocked from requests. If
+the list answers that `409` or `403` while it is open, return to the person's
+library titles and read the capability again. Neither is an error to show.
+
+Each item is a Discover card (`RequestMediaResult`) with `roles`, the person's
+characters and then crew jobs as display text in TMDB's wording. Items are newest
+first, undated titles last. `media_type` is `movie`, `series` or `all`.
+
+- **Pages.** A page holds at most 20 titles, whatever `limit` says, and can hold
+  fewer while `page.has_more` is true. It can even be empty when a strict rating
+  limit hides hundreds of titles in a row. Follow `page.next_cursor` until it is
+  absent. TMDB can change the filmography between pages, so drop a `media_type`
+  and `tmdb_id` pair already shown. On `400 invalid_cursor`, start again from the
+  first page.
+- **Credits.** The list keeps cast billed in a movie's top 20, directing, writing
+  and production crew, and series creators. It leaves out other series credits
+  for fewer than three episodes, appearances as themselves, every cast credit on
+  news, reality and talk shows, archive footage and adult titles. For a series
+  this only estimates who the library would credit.
+- **Library match.** Titles are matched as on Discover, across every enabled
+  library. A title held only in a library the viewer cannot open is left out.
+  Unlike Discover, reading the list does not save TMDB IDs on library titles.
+- **Rating limit.** Titles above the profile's limit are left out, and so are
+  titles without a US rating. An advisory-age limit has no effect here because
+  TMDB has no advisory ages.
+- **TMDB.** `tmdb_linked: false` means the person has no TMDB ID. When TMDB cannot
+  be reached the list answers `503 dependency_unavailable` with `Retry-After`.
+  Each server process keeps a person's credits for up to two hours.
+
 ## Filter values
 
 `GET /api/v2/catalog/filters` (`getCatalogFilters`) lists the facet values of a
@@ -444,7 +490,11 @@ Both collection capability documents, `getCollectionCapabilities` and
   omitted when the node uses its system default zone or a `TZ` file path. Each node reports its own zone, and the
   offset changes with daylight saving time, so read it with the schedule rather than
   storing it. A cron `sync_schedule` with a `TZ=` or `CRON_TZ=` prefix runs in the zone
-  the prefix names instead.
+  the prefix names instead. The server refuses a cron schedule no date matches, such as
+  `0 0 31 2 *`, like any invalid schedule. A leap-day schedule is valid. A synced list with a
+  stored schedule that never runs keeps its `sync_schedule`, and the scheduler clears the next
+  sync time instead of syncing. Selective restore from a verified backup leaves such a
+  collection in that state.
 
 `getCollectionCapabilities` also reports `mdblist_account_lists`; see
 [Private MDBList lists](#private-mdblist-lists).
@@ -644,7 +694,8 @@ version. A read without `library_id` is
 unaffected, and so is `getWatchState`, watch-together selection, and the Jellyfin
 compatibility surface: an item always plays from its full accessible version list.
 No client change is needed: the setting only changes what an existing `library_id`
-request returns.
+request returns. When library folders overlap, a file is stored in every library that
+scanned it, whichever scanned it last.
 
 A `Section` whose filter names exactly one library the viewer can open carries
 that library as `library_id` (`listHomeSections`, `getHomeLayout`'s `included_sections`,
@@ -1550,9 +1601,14 @@ movies themselves; clients show matching box sets ahead of them.
 
 `GET /api/v2/catalog/items/{id}/box-set?library_id=` (`getCatalogItemBoxSet`)
 answers the box set a movie's page shows, as `getCatalogBoxSet` would answer
-it: from `library_id`, or else the first of the movie's libraries with box sets
-on, when the viewer can see the movie and at least `box_set_min_movies` of the
-collection's movies there. `box_set` is absent when there is none, including
+it. When `library_id` names a library within the viewer's library access that holds
+the movie, only that library counts, even if an administrator has turned it off
+or it otherwise has no box set to show. Any other `library_id` is ignored as if
+none were sent; without one, the server tries the movie's enabled libraries
+with box sets on and uses the first that qualifies, skipping libraries with too
+few visible movies. In either case, `box_set` is included only when the library
+is enabled with box sets on and the viewer can see the movie and at least that
+library's `box_set_min_movies` of the collection's movies there. `box_set` is absent when there is none, including
 for a title that is not a movie (a series or an audiobook); like the
 membership reads (see personal-lists in the API contract), that ordinary
 answer is a `200`. `404` is kept for an ID that is missing, hidden from the
@@ -1598,8 +1654,9 @@ the row when `preview_items` is empty, as for a collection that holds only this 
 several collections `preview_items` is empty and the page shows every card. `preview_items` is
 empty, never null.
 
-`library_id` is the library the page was opened from; it only picks the box set, as on
-`getCatalogItemBoxSet`. A title that is missing or that the viewer cannot see answers `404`, whatever collections hold it, and so does an
+`library_id` is the library the page was opened from. It only picks the box set whose synced
+copy is left out, and is ignored in the same cases as on `getCatalogItemBoxSet`. A title that is
+missing or that the viewer cannot see answers `404`, whatever collections hold it, and so does an
 episode or season ID. The Jellyfin surface's `GET /Items/{id}/Collections` lists server
 collections only (see the Jellyfin compatibility notes).
 
