@@ -35,6 +35,9 @@ const (
 	profileImportWriteSlack = backup.ProfileImportWait + 2*time.Minute
 )
 
+// maxIdleTimeoutRead is the most an idleTimeoutBody asks for at once.
+const maxIdleTimeoutRead = 32 << 10
+
 // idleTimeoutBody gives each read of a request body timeout to receive
 // something, and all of them together until end. net/http clears the read
 // deadline when the body ends, and a later one would cancel the request while
@@ -57,7 +60,9 @@ func (b *idleTimeoutBody) Read(p []byte) (int, error) {
 	}
 	// A writer without deadlines (a test recorder) leaves the listener's.
 	_ = b.rc.SetReadDeadline(deadline)
-	n, err := b.ReadCloser.Read(p)
+	// A read of a chunked body returns once p is full, so a large p would take
+	// a steady slow upload longer than timeout to fill.
+	n, err := b.ReadCloser.Read(p[:min(len(p), maxIdleTimeoutRead)])
 	b.done = err != nil
 	return n, err
 }

@@ -21,13 +21,19 @@ type fakeProfileTransfer struct {
 	exportErr error
 	// busy refuses every transfer slot.
 	busy bool
+	// released, when set, hears that an admitted import gave its slots back.
+	released chan struct{}
 }
 
 func (f *fakeProfileTransfer) Admit(ctx context.Context, _ int) (context.Context, func(), error) {
 	if f.busy {
 		return ctx, nil, backup.ErrProfileTransferBusy
 	}
-	return ctx, func() {}, nil
+	return ctx, func() {
+		if f.released != nil {
+			close(f.released)
+		}
+	}, nil
 }
 
 func (f *fakeProfileTransfer) Capability() backup.ProfileExportCapability { panic("unused") }
@@ -89,10 +95,13 @@ func TestSlowProfileImportOutlastsTheDefaultDeadlines(t *testing.T) {
 		name                            string
 		bodyRead, listenerTimeout, idle time.Duration
 		pauses                          int
+		chunked                         bool
 	}{
 		{name: "body-read deadline", bodyRead: short, pauses: 1},
 		{name: "listener write timeout", listenerTimeout: short, pauses: 1},
 		{name: "idle limit", idle: time.Second, pauses: 5},
+		// net/http fills a whole read from one chunk before it returns.
+		{name: "idle limit within one chunk", idle: time.Second, pauses: 10, chunked: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -113,11 +122,18 @@ func TestSlowProfileImportOutlastsTheDefaultDeadlines(t *testing.T) {
 			_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
 
 			head, tail := `{"format":"silo-profile-export",`, `"version":1}`
+			part := strings.Repeat(" ", 256<<10)
+			size := len(head) + tc.pauses*len(part) + len(tail)
+			framing := "Content-Length: " + strconv.Itoa(size) + "\r\n\r\n"
+			if tc.chunked {
+				framing = "Transfer-Encoding: chunked\r\n\r\n" + strconv.FormatInt(int64(size), 16) + "\r\n"
+				tail += "\r\n0\r\n\r\n"
+			}
 			_, _ = io.WriteString(conn, "POST "+Prefix+"/profile/import HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer "+memberToken+
-				"\r\nX-Profile-Id: p-owner\r\nContent-Type: application/json\r\nContent-Length: "+strconv.Itoa(len(head)+tc.pauses+len(tail))+"\r\n\r\n"+head)
+				"\r\nX-Profile-Id: p-owner\r\nContent-Type: application/json\r\n"+framing+head)
 			for range tc.pauses {
 				time.Sleep(pause) //nolint:forbidigo // the time an upload takes is what the deadlines cut off
-				_, _ = io.WriteString(conn, " ")
+				_, _ = io.WriteString(conn, part)
 			}
 			_, _ = io.WriteString(conn, tail)
 			resp, err := http.ReadResponse(bufioReader(conn), nil)
@@ -157,7 +173,8 @@ func TestProfileExportReportsDataTypeWithoutPrivateValues(t *testing.T) {
 func TestStalledProfileImportGivesItsAccountBack(t *testing.T) {
 	t.Parallel()
 	deps := requestDeps(fixtureRequests())
-	deps.ProfileTransfer = &fakeProfileTransfer{}
+	f := &fakeProfileTransfer{released: make(chan struct{})}
+	deps.ProfileTransfer = f
 	deps.profileImportIdleTimeout = 150 * time.Millisecond
 	srv := httptest.NewServer(NewHandler(deps))
 	defer srv.Close()
@@ -176,6 +193,11 @@ func TestStalledProfileImportGivesItsAccountBack(t *testing.T) {
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusRequestTimeout {
 		t.Fatalf("a stalled import = %d, want 408", resp.StatusCode)
+	}
+	select {
+	case <-f.released:
+	case <-time.After(10 * time.Second):
+		t.Fatal("a stalled import kept its account and upload slot")
 	}
 }
 
