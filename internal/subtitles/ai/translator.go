@@ -19,7 +19,8 @@ import (
 // model — timestamps never leave the server — so timing alignment is
 // structurally guaranteed. A few preceding source cues are included as
 // untranslated context so the model can keep scene continuity across batch
-// boundaries. A text repeated by nearby cues is sent once.
+// boundaries. A text repeated by nearby cues is sent once, and formatting
+// around a cue's text stays on the server.
 type LLMTranslator struct {
 	client *llm.Client
 	// batching is atomic so admin settings changes apply to jobs started
@@ -115,7 +116,8 @@ func (t *LLMTranslator) Translate(ctx context.Context, req TranslateRequest, onB
 		var filled []SubtitleCue
 		for i, g := range groups[doneSegs-len(batch) : doneSegs] {
 			for _, cue := range g.cues {
-				out[cue].Lines = splitCueLines(batch[i].Text)
+				before, _, after := splitStyle(req.Cues[cue])
+				out[cue].Lines = splitCueLines(before + strings.TrimSpace(batch[i].Text) + after)
 				filled = append(filled, out[cue])
 			}
 		}

@@ -71,28 +71,29 @@ func runSidecarTranslation(t *testing.T, cues []SubtitleCue, startPosition float
 func TestTypesetTrackSendsNearbyRepeatsOnceAndNoDrawings(t *testing.T) {
 	var cues []SubtitleCue
 	want := map[time.Duration]string{}
-	add := func(start float64, text string) {
-		cue := testCue(start, text)
+	addStyled := func(start float64, before, text, after string) {
+		cue := testCue(start, before+text+after)
 		cues = append(cues, cue)
 		if text != testDrawing {
-			want[cue.Start] = "fr:" + text
+			want[cue.Start] = before + "fr:" + text + after
 		}
 	}
+	add := func(start float64, text string) { addStyled(start, "", text, "") }
 	add(1, "Right.")
-	for i := range 450 { // a sign drawn frame by frame
-		add(10+float64(i)*0.125, "Bakery")
+	for i := range 450 { // a sign drawn frame by frame, in a changing colour
+		addStyled(10+float64(i)*0.125, fmt.Sprintf(`<font size="24">{\an8}<font color="#%06x">`, i), "Bakery", "</font></font>")
 		add(10+float64(i)*0.125, testDrawing)
 	}
 	add(100, "Hello")
 	add(400, "Right.") // a later scene, translated in its own context
 	add(88, "Goodbye") // on both sides of the playhead
 	add(91, "Goodbye")
-	add(500, "Goodbye")
+	add(97, "Goodbye") // just past the repeat window
 	sortCuesByStart(cues)
 
 	provider, repo, store, notifier := runSidecarTranslation(t, cues, 90.5)
 
-	wantRequests := [][]string{{"Goodbye", "Hello"}, {"Right.", "Goodbye"}, {"Right.", "Bakery"}}
+	wantRequests := [][]string{{"Goodbye", "Goodbye"}, {"Hello", "Right."}, {"Right.", "Bakery"}}
 	if !slices.EqualFunc(provider.requests, wantRequests, slices.Equal) {
 		t.Fatalf("requests = %q, want %q", provider.requests, wantRequests)
 	}
@@ -192,6 +193,22 @@ func TestLiveTranscribeTranslateStopsAtTheJobLimit(t *testing.T) {
 	}
 	if len(repo.failures) != 1 || repo.failures[0].message != failureTooMuchText {
 		t.Fatalf("failures = %+v, want %q", repo.failures, failureTooMuchText)
+	}
+}
+
+func TestSplitStyleKeepsMarkupItCannotPutBack(t *testing.T) {
+	tests := []struct{ cue, before, text, after string }{
+		{"<i>One\ntwo</i>", "<i>", "One\ntwo", "</i>"},
+		{"<i>One</i>\n<i>two</i>", "", "<i>One</i>\n<i>two</i>", ""},
+		{"<Bob> I <3 you", "", "<Bob> I <3 you", ""},
+		{"{sighs} Fine", "", "{sighs} Fine", ""},
+		{"<i></i>", "", "<i></i>", ""},
+	}
+	for _, tc := range tests {
+		before, text, after := splitStyle(testCue(0, tc.cue))
+		if before != tc.before || text != tc.text || after != tc.after {
+			t.Errorf("splitStyle(%q) = %q, %q, %q", tc.cue, before, text, after)
+		}
 	}
 }
 

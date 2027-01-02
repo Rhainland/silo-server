@@ -377,26 +377,29 @@ translation. A transcription request never reuses a completed job; one with the
 same file, kind, `source_index`, target language and model as an active job
 returns that job.
 
-A `translate` job leaves out cues that hold only ASS vector drawing commands,
-which converted anime subtitles contain by the thousand and players show as
-text. A track with nothing but drawings fails as a track with no lines.
+A `translate` job omits cues holding only ASS vector drawing commands;
+converted anime subtitles have thousands, and players show them as text. A
+track with only drawings fails as a track with no lines.
 
-Jobs that translate send a text that repeats within 5 seconds of its previous
-appearance to the model once and use the translation for each of those cues,
-which keep their own timing. A repeat further apart is translated again, because
-a short line can need another wording later. A live `transcribe_translate` job
-translates one audio chunk at a time and merges repeats only within a chunk.
-`total_cues` and `total` in the live events of a `translate` job count the cues
-of the translated track, without the drawings. One event carries at most 200
-cues. A repeated text can deliver cues ahead of their turn, so clients place
-live cues by time, not by arrival.
+Jobs that translate send repeated text to the model once if it starts within 5
+seconds of its previous start; those cues reuse the translation with their own
+timing. A later repeat is translated again because a short line can need
+another wording. Whole-cue formatting (color, italics or position) is neither
+sent nor compared, and each cue keeps its own. Markup inside the text is still
+sent. A live `transcribe_translate` job translates one audio chunk at a time
+and merges repeats only within it.
 
-One job translates at most 10,000 texts and 500,000 characters of source text,
-counted once repeats are merged. Context lines and retries of an unusable reply
-come on top. A feature film has about 2,000 lines. A larger subtitle track fails
-before the first model request, with a reason that tells the viewer to choose
-another track. A `transcribe_translate` job over the limit fails with the same
-reason and keeps the transcript.
+In `translate` live events, `total_cues` and `total` count the translated
+track's cues without drawings. For jobs that translate (not plain `transcribe`),
+one live event carries at most 200 cues. Repeated text can deliver cues out of
+order, so clients place live cues by time, not arrival.
+
+A job translates at most 10,000 texts and 500,000 characters, counted after
+repeats are merged (a feature film has about 2,000 lines). Context lines and
+retries of an unusable reply are sent in addition. A subtitle track over either
+limit fails before the first model request with a reason telling the viewer to
+choose another track. A `transcribe_translate` job over the limit fails with
+the same reason and keeps the transcript.
 
 Clients should poll the returned job or refresh the file's subtitle inventory.
 

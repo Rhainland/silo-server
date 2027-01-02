@@ -35,6 +35,13 @@ var errTooMuchText = errors.New("too much text to translate")
 var (
 	markupTag = regexp.MustCompile(`<[^>]*>|\{[^}]*\}`)
 
+	// styledText matches a cue whose formatting only surrounds its text:
+	// opening tags, text without markup, closing tags.
+	styledText = func() *regexp.Regexp {
+		const tags = `((?:</?(?:font|[bius])(?:\s[^>]*)?>|\{\\[^}]*\}|\s)*)`
+		return regexp.MustCompile(`(?i)^` + tags + `([^<{]*[^<{\s])` + tags + `$`)
+	}()
+
 	// vectorDrawing matches a whole ASS drawing: a move to a point, then at
 	// least one line or curve with coordinates, and only commands and numbers
 	// from start to end.
@@ -58,6 +65,17 @@ func cueText(cue SubtitleCue) string {
 	return strings.Join(cue.Lines, "\n")
 }
 
+// splitStyle separates a cue's text from the formatting around it. A sign that
+// fades or grows has different tags in every frame, so repeats are compared and
+// translated without them. Text with markup inside it is returned whole.
+func splitStyle(cue SubtitleCue) (before, text, after string) {
+	all := cueText(cue)
+	if m := styledText.FindStringSubmatch(all); m != nil {
+		return m[1], m[2], m[3]
+	}
+	return "", all, ""
+}
+
 // textGroup is one text to translate and the indexes of the cues that show it,
 // in input order.
 type textGroup struct {
@@ -79,7 +97,7 @@ func groupRepeats(cues []SubtitleCue) []textGroup {
 	groups := make([]textGroup, 0, len(cues))
 	latest := make(map[string]int, len(cues)) // text to its most recent group
 	for _, i := range byStart {
-		text := cueText(cues[i])
+		_, text, _ := splitStyle(cues[i])
 		if at, ok := latest[text]; ok {
 			g := &groups[at]
 			if cues[i].Start-cues[g.cues[len(g.cues)-1]].Start <= repeatWindow {
