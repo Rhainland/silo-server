@@ -182,7 +182,9 @@ func TestPlayedPagesSkipOnlyVisibleTitlesDB(t *testing.T) {
 		"&StartIndex=3":           len(both) + more - 3,
 		"&IncludeItemTypes=Movie": len(movies) + more,
 		"&SortBy=DatePlayed" + inLibrary(shownLib): len(both) + more,
-		"&HasThemeSong=true":                       24,
+		// A folder filter takes nothing from the list, which holds no folders.
+		"&IsFolder=false&SortBy=SortName&IncludeItemTypes=Movie,Episode" + inLibrary(shownLib): len(both) + more,
+		"&HasThemeSong=true": 24,
 	} {
 		if result := page(t, query); len(result.Items) != want {
 			t.Errorf("without Limit, %q: %d items, want %d", query, len(result.Items), want)

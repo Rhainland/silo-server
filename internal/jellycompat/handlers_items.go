@@ -218,16 +218,20 @@ func (q *itemsQuery) excludeFolders() {
 	if q.allowsItemType(compatMovieType) {
 		leaves = append(leaves, compatMovieType)
 	}
-	// Resume and played lists hold a library's episodes at any depth. Another
-	// filter makes them a catalog browse, which doesn't.
-	listsProgress := (q.isResumable || (q.isPlayed != nil && *q.isPlayed)) && !q.hasIntersectingFilters()
-	if q.allowsItemType(compatEpisodeType) && (q.recursive || q.hasIDs || q.parentLibraryID == 0 || q.includesEpisode || listsProgress) {
+	if q.allowsItemType(compatEpisodeType) && (q.recursive || q.hasIDs || q.parentLibraryID == 0 || q.includesEpisode || q.listsProgress()) {
 		leaves = append(leaves, compatEpisodeType)
 	}
 	q.itemTypes = leaves
 	if len(leaves) > 0 {
 		q.itemType = leaves[0]
 	}
+}
+
+// listsProgress reports whether the request is a resume or played list, which
+// holds a library's episodes at any depth. Another filter makes it a catalog
+// browse, which doesn't.
+func (q itemsQuery) listsProgress() bool {
+	return (q.isResumable || (q.isPlayed != nil && *q.isPlayed)) && !q.hasIntersectingFilters()
 }
 
 // HandleItems serves GET /Items.
@@ -243,13 +247,17 @@ func (h *ItemsHandler) HandleItems(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := h.parseItemsQuery(r)
+	// Decided by the types the client named: a folder filter that leaves Episode
+	// alone must not turn a played list into a page of the episode browse.
+	sortsPlayed := h.browsesPlayedListByCatalog(query)
 	if query.isNotFolder {
 		query.excludeFolders()
 		// Ask a library only for what it holds, unless Ids name the titles.
 		// Looking for movies in a library that has none reads every movie in
 		// the catalog, and a list that can hold episodes keeps the default page
-		// without Limit, where a library of movies returns every one.
-		if !query.hasIDs && query.parentLibraryID > 0 && slices.Contains(query.itemTypes, compatMovieType) {
+		// without Limit, where a library of movies returns every one. Resume
+		// and played lists find their titles by progress instead.
+		if !query.hasIDs && !query.listsProgress() && query.parentLibraryID > 0 && slices.Contains(query.itemTypes, compatMovieType) {
 			if !h.libraryMayHold(r.Context(), query.parentLibraryID, libraryHoldsMovieSQL) {
 				query.itemTypes = query.itemTypes[1:] // movies come first
 				query.itemType = compatEpisodeType
@@ -323,7 +331,7 @@ func (h *ItemsHandler) HandleItems(w http.ResponseWriter, r *http.Request) {
 		h.handleBrowseItems(w, r, session, query)
 	case query.isResumable:
 		h.handleResumeResponse(w, r, session, query)
-	case h.browsesPlayedListByCatalog(query):
+	case sortsPlayed:
 		// The played list reads progress rows, which carry no catalog fields
 		// to sort by; the catalog browse applies IsPlayed and sorts.
 		h.handleBrowseItems(w, r, session, query)
