@@ -384,10 +384,14 @@ track with only drawings fails as a track with no lines.
 Jobs that translate send repeated text to the model once if it starts within 5
 seconds of its previous start; those cues reuse the translation with their own
 timing. A later repeat is translated again because a short line can need
-another wording. Whole-cue formatting (color, italics or position) is neither
-sent nor compared, and each cue keeps its own. Markup inside the text is still
-sent. A live `transcribe_translate` job translates one audio chunk at a time
-and merges repeats only within it.
+another wording. A live `transcribe_translate` job translates one audio chunk
+at a time and merges repeats only within it.
+
+Only `font`, `b`, `i`, `u`, and `s` tags and `{\...}` override blocks that
+surround the whole text of a cue are omitted when comparing and sending text.
+Each cue keeps its own surrounding formatting. Any other markup, such as
+WebVTT `<c.yellow>` or tags on each line separately, is sent and compared
+with the text.
 
 In `translate` live events, `total_cues` and `total` count the translated
 track's cues without drawings. For jobs that translate (not plain `transcribe`),
