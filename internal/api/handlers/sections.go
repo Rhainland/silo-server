@@ -1373,6 +1373,10 @@ func sectionBadgeLibrary(s sections.SectionWithItems, libraryID *int, viewer Sec
 	return *libraryID
 }
 
+// sectionBadgeLookups bounds the badge lookups one page runs at once. Home can
+// hold a row for every library, and the slowest card lookup sets its time.
+const sectionBadgeLookups = 4
+
 // listSectionOverlaySummaries loads the cards' badges, keyed by the row's
 // sectionBadgeLibrary and then by content ID: rows over different libraries
 // can badge the same title differently. A failed lookup leaves its rows'
@@ -1387,18 +1391,28 @@ func (h *SectionHandler) listSectionOverlaySummaries(ctx context.Context, withIt
 		rows[library] = append(rows[library], s)
 	}
 	badges := make(map[int]map[string]*models.OverlaySummary, len(rows))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, sectionBadgeLookups)
 	for library, libraryRows := range rows {
 		contentIDs := uniqueSectionContentIDs(libraryRows)
 		if len(contentIDs) == 0 {
 			continue
 		}
-		summaries, err := h.fetcher.ListOverlaySummaries(ctx, contentIDs, badgeAccess(viewer.Access, library))
-		if err != nil {
-			slog.Log(ctx, ctxerr.LogLevel(ctx, err, slog.LevelError), "loading overlay summaries", "component", "api", "error", err)
-			continue
-		}
-		badges[library] = summaries
+		slots <- struct{}{}
+		goSectionLookup(ctx, &wg, sectionLookupOverlaySummaries, nil, func() {
+			defer func() { <-slots }()
+			summaries, err := h.fetcher.ListOverlaySummaries(ctx, contentIDs, badgeAccess(viewer.Access, library))
+			if err != nil {
+				slog.Log(ctx, ctxerr.LogLevel(ctx, err, slog.LevelError), "loading overlay summaries", "component", "api", "error", err)
+				return
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			badges[library] = summaries
+		})
 	}
+	wg.Wait()
 	return badges
 }
 

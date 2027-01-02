@@ -269,7 +269,7 @@ func TestOverlaySummariesReadWinnersFromRankIndexDB(t *testing.T) {
 
 // With versions limited to a library, a card must show the version its title
 // page lists there, not a better one from another library. A title the library
-// holds no file for keeps its best accessible file, as its page does.
+// holds no file for keeps its best accessible file.
 func TestOverlaySummariesScopedToALibraryDB(t *testing.T) {
 	pool := newTestPool(t)
 	prefix := fmt.Sprintf("overlay-scope-%d", time.Now().UnixNano())

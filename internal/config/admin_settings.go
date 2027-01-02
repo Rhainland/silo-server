@@ -91,7 +91,8 @@ const (
 // CatalogScopeVersionsToLibrarySettingKey makes a library-scoped catalog read
 // (library_id on the v2 item, versions, and episode operations) return only
 // the files stored in that library. Off, the default, keeps every accessible
-// version of an item visible no matter which library it was opened from.
+// version of an item visible no matter which library it was opened from. On, it
+// also badges the cards of a one-library list from that library's files.
 const CatalogScopeVersionsToLibrarySettingKey = "catalog.scope_versions_to_library"
 
 // CatalogShowUnavailableEpisodesSettingKey turns the missing and upcoming

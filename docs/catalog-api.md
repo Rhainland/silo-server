@@ -700,10 +700,14 @@ scanned it, whichever scanned it last.
 With the setting on, a list of one library's titles also badges its cards from that
 library: `overlay_summary` describes the best accessible file there, the version the
 title lists when opened from that library. This covers `listCatalogItems` and
-`queryCatalogItems` with one library and no `q`, a library page's sections and their
-`source=section` lists, a `Section` that carries `library_id`, and box sets. A title with
-no accessible file in the library keeps the badge of its best accessible file. Text
-search, collections, and rows over no library or several are unaffected.
+`queryCatalogItems` with `source=query` (the default), one library, and no `q`; every
+row of a library page regardless of type (including Continue Watching and collection
+rows) and its `source=section` list; every `Section` that carries `library_id`; and box
+sets. A title with no accessible file in the library keeps the badge of its best
+accessible file, and `availability` on these cards still counts files in every library
+the viewer can access. Text search, rows over no library or several, and other catalog
+sources (such as `favorites`, `watchlist`, `history`, `person`, and the collection
+sources) are unaffected, even with `library_id`.
 
 A `Section` whose filter names exactly one library the viewer can open carries
 that library as `library_id` (`listHomeSections`, `getHomeLayout`'s `included_sections`,

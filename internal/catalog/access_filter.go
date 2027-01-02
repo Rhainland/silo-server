@@ -588,7 +588,8 @@ func intInSlice(value int, values []int) bool {
 // the FileAllowedByAccess predicate — and, when the read opted in through
 // ScopeFilesToLibrary, versions the presentation library does not hold. The
 // library scope is Go-only: MediaFileAccessSQL does not mirror it, so a SQL
-// caller narrows AllowedLibraryIDs itself, as listOverlaySummaries does.
+// caller adds it itself, as listOverlaySummaries and SeriesSeasonAvailability
+// do.
 func FilterMediaFilesByAccess(files []*models.MediaFile, filter AccessFilter) []*models.MediaFile {
 	scopeLibrary := filter.ScopeFilesToLibrary && filter.PresentationLibraryID != nil
 	unrestricted := filter.AllowedLibraryIDs == nil &&

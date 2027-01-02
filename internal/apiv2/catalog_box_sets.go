@@ -180,8 +180,8 @@ func (reg *Registry) getCatalogItemBoxSet(ctx context.Context, in *CatalogItemBo
 	if p != nil {
 		return nil, p
 	}
-	// The seam reads the movies as in the box set's own library, which it picks
-	// when the request names none, so their versions follow the setting too.
+	// The seam reads the movies as in the library it picks, so their badges
+	// follow the setting even when the request names none.
 	viewer.Access.ScopeFilesToLibrary = reg.versionsScopedToLibrary(ctx)
 	view, err := svc.ItemBoxSet(ctx, viewer, in.ID)
 	if err != nil {
