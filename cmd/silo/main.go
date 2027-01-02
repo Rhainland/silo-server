@@ -151,6 +151,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/serversettings"
 	"github.com/Silo-Server/silo-server/internal/settingscontract"
 	"github.com/Silo-Server/silo-server/internal/storagetransition"
+	"github.com/Silo-Server/silo-server/internal/streamlocation"
 	"github.com/Silo-Server/silo-server/internal/streamtelemetry"
 	"github.com/Silo-Server/silo-server/internal/subtitles"
 	"github.com/Silo-Server/silo-server/internal/taskmanager"
@@ -354,6 +355,21 @@ func clientIPResolverFromConfig(cfg *config.Config) (*clientip.Resolver, error) 
 		return nil, err
 	}
 	return clientip.NewResolver(cidrs), nil
+}
+
+// reloadClientNetworks applies the stored trusted proxies and local networks.
+// Each is read on its own, so a failure of one keeps its last valid value and
+// does not hold back the other.
+func reloadClientNetworks(store clientip.SettingsStore, resolver *clientip.Resolver) {
+	ctx := context.Background()
+	if resolver != nil {
+		if err := resolver.ReloadTrustedCIDRs(ctx, store); err != nil {
+			slog.WarnContext(ctx, "clientip config reload failed", "component", "app", "error", err)
+		}
+	}
+	if err := streamlocation.ReloadLocalNetworks(ctx, store); err != nil {
+		slog.WarnContext(ctx, "local networks reload failed", "component", "app", "error", err)
+	}
 }
 
 // configChangeSource runs a callback when the configuration changed:
@@ -1376,7 +1392,7 @@ func main() {
 		case cache.EventScanComplete:
 			sections.InvalidateResolvedListCache()
 		case cache.EventMetadataUpdated:
-			sections.NoteResolvedListCatalogChange()
+			sections.EvictResolvedLists()
 		case cache.EventCatalogItemChanged:
 			sections.EvictResolvedListItems(event.Payload)
 		}
@@ -1659,10 +1675,8 @@ func main() {
 			// unrelated malformed setting failing config.LoadFromDB. Uses a
 			// fresh context — the setting is already persisted, so the reload
 			// must not be skipped because the admin request was canceled.
-			if key == clientip.SettingTrustedProxies && ipResolver != nil {
-				if loadErr := ipResolver.ReloadTrustedCIDRs(context.Background(), settingsRepo); loadErr != nil {
-					slog.WarnContext(context.Background(), "clientip config reload failed", "component", "app", "error", loadErr)
-				}
+			if key == clientip.SettingTrustedProxies || key == clientip.SettingLocalNetworks {
+				reloadClientNetworks(settingsRepo, ipResolver)
 			}
 			// Cached recommendation rows of profiles with a rating ceiling
 			// are built under the unrated-content decision.
@@ -2567,7 +2581,6 @@ func main() {
 			metadataService.SetImageCacher(imageCacher)
 			imageCacheJobs := metadata.NewImageCacheJobRepository(deps.DB)
 			deps.ArtworkRepair = imageCacheJobs
-			metadataService.SetImageCacheJobEnqueuer(imageCacheJobs)
 			metadataImageCacheProcessor = metadata.NewImageCacheProcessorWithTargets(
 				imageCacheJobs,
 				imageCacher,
@@ -2593,18 +2606,12 @@ func main() {
 			// The admin image picker previews and applies the same local files,
 			// under the same confinement.
 			metadataService.SetLibraryRootResolver(deps.FolderRepo)
-			metadataService.SetAutoCacheImages(cfg.Metadata.CacheImages)
-			metadataImageCacheProcessor.SetEnabled(cfg.Metadata.CacheImages)
-			configWatcher.OnChange(func(_, updated *config.Config) {
-				metadataService.SetAutoCacheImages(updated.Metadata.CacheImages)
-				metadataImageCacheProcessor.SetEnabled(updated.Metadata.CacheImages)
-			})
+			metadata.WireArtworkCaching(configWatcher.OnChange, configWatcher.Config,
+				metadataService, personRefreshService, imageCacheJobs, metadataImageCacheProcessor)
 			if deps.Scanner != nil {
 				deps.Scanner.SetImageCacher(imageCacher)
 			}
 			if cfg.Metadata.CacheImages {
-				personRefreshService.SetImageCacher(imageCacher)
-				personRefreshService.SetImageCacheJobEnqueuer(imageCacheJobs)
 				slog.Info("metadata image caching enabled")
 			}
 			if audiobookEnricher != nil {
@@ -3403,17 +3410,15 @@ func main() {
 			slog.WarnContext(appCtx, "direct connections: initial settings read failed", "component", "directconn", "error", err)
 		}
 	}
-	// Hot-reload trusted proxies on settings changes via two complementary
-	// paths. The direct event-bus subscription re-reads only the clientip key,
-	// so a malformed unrelated setting (which fails the whole-config reload)
+	// Hot-reload trusted proxies and local networks on settings changes via two
+	// complementary paths. The direct event-bus subscription re-reads only the
+	// clientip keys, so a malformed unrelated setting (which fails the whole-config reload)
 	// cannot leave stale trust CIDRs on Redis-backed multi-instance deploys.
 	_ = eventBus.Subscribe(appCtx, cache.ChannelAdmin, func(event cache.Event) {
 		if event.Type != cache.EventSettingsChanged {
 			return
 		}
-		if loadErr := ipResolver.ReloadTrustedCIDRs(context.Background(), settingsRepo); loadErr != nil {
-			slog.WarnContext(context.Background(), "clientip config reload failed", "component", "app", "error", loadErr)
-		}
+		reloadClientNetworks(settingsRepo, ipResolver)
 	})
 	// Another node's admin write of an administrator default: reload this
 	// node's snapshot. Its own subscription, so a slow settings read never
@@ -3430,10 +3435,13 @@ func main() {
 	configWatcher.OnChange(func(_, _ *config.Config) {
 		// Re-read under the same resolver reload lock as direct/event callbacks.
 		// The watcher snapshot may predate a committed administrator write.
-		if loadErr := ipResolver.ReloadTrustedCIDRs(context.Background(), settingsRepo); loadErr != nil {
-			slog.WarnContext(context.Background(), "clientip config reload failed", "component", "app", "error", loadErr)
-		}
+		reloadClientNetworks(settingsRepo, ipResolver)
 	})
+	// Load the local networks, and re-read the trusted proxies, only now that
+	// both paths are registered: a change saved during startup is not missed.
+	// A bad local networks list leaves clients on the private ranges, so it
+	// need not stop the server as an unknown trust boundary does.
+	reloadClientNetworks(settingsRepo, ipResolver)
 
 	// Step 6b: Create rate limiter.
 	if cfg.RateLimit.Enabled && deps.DB != nil {

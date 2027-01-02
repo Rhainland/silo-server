@@ -71,8 +71,14 @@ the private bucket ([Destinations](#destinations), [Encryption](#encryption)).
   listed but could not be read (a timeout, a destination error), or that
   holds more objects than a listing reads of it (below), is `unreadable`:
   listed with that status and the `backup_unreadable` warning, never
-  rotated, not counted toward `backup.keep`, and never swept. A failed or
-  capped listing skips rotation and the sweep for that run.
+  rotated, not counted toward `backup.keep`, and never swept. The sweep
+  also leaves a folder alone if any object lacks a modification time.
+  Silo lists the backups and sweeps before checking free space, including
+  before an upgrade. If that listing fails or reaches its cap, the backup
+  stops before deleting anything. After writing the manifest, Silo lists
+  the backups again. A failed or capped second listing skips rotation and
+  the second sweep. Incomplete backups from the last day can still leave
+  too little space for the next backup.
 - **Listings are bounded.** Anyone who can write a bucket, or answer for its
   endpoint, could otherwise hold enough keys, or page without end, to
   exhaust the server's memory on every scheduled backup. Every listing pages
@@ -192,9 +198,10 @@ path (every Silo that writes manifests signs them):
    names exists (and, for a bucket, where backups are encrypted, the confirmed
    key check value is this server's; see [Encryption](#encryption)), its id
    is reserved, `pg_dump` and `pg_restore` are installed,
-   and a local destination has free space of at least 1.5 times the previous
-   backup plus 1 GB. The default destination shares a disk with the database,
-   and filling it would take PostgreSQL down.
+   the sweep has run (a folder it cannot delete is a warning), and a local
+   destination has free space of at least 1.5 times the previous backup plus
+   1 GB. The default destination shares a disk with the database, and filling
+   it would take PostgreSQL down.
 2. Open a `REPEATABLE READ`, read-only transaction and call
    `pg_export_snapshot()`. In the same transaction read the server and schema
    versions, the table inventory, and, except for `before-upgrade`, the
@@ -231,14 +238,16 @@ path (every Silo that writes manifests signs them):
    from a pipe and exits without reading the data; the tee then drops its copy
    and the upload continues. If the piped check fails, the check reads the
    stored object back. The manifest records which happened (`pipe` or
-   `read_back`).
+   `read_back`). When `pg_dump` exits with an error, the write fails with it
+   and the destination stores no `db.dump`.
 5. Every kind except `before-upgrade` writes `restore-set.tar` (see
    [Restore set](#restore-set)): its documents and plugin archives come from
    the same snapshot transaction, then the snapshot closes and the section
    blobs are copied, as blobs.tar's are.
 6. Except for `before-upgrade`, copy the blobs into `blobs.tar`.
-7. Write the manifest, then rotate and sweep. A failure in any earlier step
-   leaves an incomplete folder and deletes nothing.
+7. Write the manifest, then rotate and sweep. A failure in an earlier step
+   rotates nothing away and leaves what the backup stored as an incomplete
+   folder, for the sweep of a backup more than a day later.
 
 Missing fingerprints are safe to leave out: existing markers live elsewhere,
 and intro detection recomputes a season's fingerprints only when the season's
@@ -406,13 +415,17 @@ the uploaded bytes.
 ## Tools
 
 `pg_dump` and `pg_restore` run on the API servers. The omnibus image carries
-them with its PostgreSQL server; the regular image installs
-`postgresql-client-18` from the PostgreSQL apt repository. `backup.FindTools`
-prefers the newest `/usr/lib/postgresql/<major>/bin` and falls back to `PATH`.
-`pg_dump`'s major version must be at least the server's: a backup checks
-before dumping, and the Backups list reports a missing or older client.
-Restoring needs a `pg_restore` at least as new as the `pg_dump` that wrote the
-backup.
+PostgreSQL 18 with its server; both images install `postgresql-client-18` and
+`postgresql-client-19` from the PostgreSQL apt repository, for an external
+server of either major. `backup.FindTools` looks in
+`/usr/lib/postgresql/<major>/bin`, then on `PATH`, and picks the server's own
+major, or else the oldest newer one: a dump from a newer `pg_dump` may not
+restore into an older server. A backup made on PostgreSQL 18 is therefore
+written by `pg_dump` 18. `pg_dump`'s major version must be at least the
+server's: a backup checks before dumping, and the Backups list reports a
+missing or older client. Restoring needs a `pg_restore` at least as new as the
+`pg_dump` that wrote the backup; the CLI picks for the newer of that `pg_dump`
+and the target server.
 
 ## Coordination
 
@@ -425,7 +438,7 @@ operation that writes or deletes backups, or restores from one, holds it: the
 nightly and manual backup, rotation, deletion, the sweep, upload completion,
 the deletion of a complete upload, and the restore job.
 
-- Rotation and the sweep run inside the backup that holds the lock.
+- Rotation and both sweeps run inside the backup that holds the lock.
 - "Back up now" takes the lock in the request and hands it to the task run it
   starts, so there is no window between the check and the backup. It and
   "Delete" answer 409 when the lock is held.
@@ -528,8 +541,8 @@ unencrypted copy to this server instead of the S3 bucket, and one of
 ## Rotation
 
 - Rotation runs only after a manifest is written. A failed backup never
-  deletes anything, and folders without a manifest are never rotated, only
-  swept.
+  deletes another backup, only incomplete folders over a day old. Folders
+  without a manifest are never rotated, only swept.
 - `nightly` and `manual` copies share `backup.keep`; older ones beyond it are
   deleted, oldest first.
 - The newest clean `nightly` or `manual` copy is never deleted, even when
@@ -949,9 +962,10 @@ meets the editor's own checks, run through restore targets so they are the
 editor's code: the library create command's (`CheckRestoredLibrary`), the
 admin collection create command's (`CheckRestoredCollection`), and the
 section editor's (`CheckRestoredSection`). One the editor would refuse is not
-offered, with its message. No entry may encode to more than the v2 API's
-request body cap (1 MiB; a collection's item list is not counted), as no
-editor request could write more for one.
+offered, with its message, except a collection whose sync schedule never runs:
+it keeps the schedule with no next sync. No entry may encode to more than the
+v2 API's request body cap (1 MiB; a collection's item list is not counted), as
+no editor request could write more for one.
 
 Any of those failures refuses the whole set. An entry whose own values no
 restore could write is left out instead, and the rest stays readable
@@ -989,11 +1003,12 @@ verifies the whole archive again.
 
 The restore table (`internal/backup/restore_settings.go`) is an allowlist,
 grouped by the admin page that edits each key: a key or prefix with its class.
+A key the settings API would refuse as unknown (`config.KnownAdminSetting`),
+such as one an earlier version used, is never offered.
 
 - **portable**: offered.
 - **external service**: offered, and flagged in review as connecting to an
-  outside service (mail, Discord, request integrations, metadata provider
-  credentials, AI keys).
+  outside service (mail, Discord, requests, metadata provider credentials).
 - **server-specific**: never offered: the server's identity and URLs, storage
   identities, locations and credentials (`artwork.*`, `s3.*`, `storage.*`),
   the search provider and its endpoint, key, and index, `database.*`,
@@ -1040,9 +1055,10 @@ grouped by the admin page that edits each key: a key or prefix with its class.
   one gets the environment's value back at the next start anyway; a
   process one (`scanner.workers`, `matcher.workers`) is never stored, so
   the row stays as other API servers read it. The preview compares the
-  backup with the environment's value (`RestoreTargets.EnvironmentValue`),
-  marks a difference `managed_by_environment`, and restores the rest of the
-  page. An outside-service connection the environment sets any setting of
+  backup with the stored value, or with the environment's value for a process
+  setting (`RestoreTargets.EnvironmentValue`), marks a difference
+  `managed_by_environment`, and restores the rest of the page. An
+  outside-service connection the environment sets any setting of
   (`outboundBundles`, the units the full restore carries) keeps every
   setting of it as it is (`keepEnvironmentBundles`), so a restore never
   pairs the environment's SMTP transport, address, or password with the
@@ -1698,14 +1714,26 @@ profile hides itself still participate in personal record transfer. Catalog
 access still controls exported metadata even if the profile hid its last
 allowed library.
 
-Exports and imports share one admission (`ProfileTransfer.admit`): one per
-account and two per server at a time, refused (409) rather than queued, and
-taken before either opens a transaction. An import's slot is taken before
-its body is read (an operation middleware on `importProfile`), so a busy
-server buffers nothing; the import parses the document once into its
-top-level members, once strictly, and runs each data type's checks once.
+Per server, an account runs one export or import at a time; a second is refused
+(409). Each server holds at most four import documents (arriving, waiting, or
+being processed) and processes at most two exports and imports at once. These
+limits are separate because a slow upload costs only memory, while processing
+holds a pool connection for a whole transaction. Before reading the body,
+operation middleware on `importProfile` claims the account and an upload slot
+without waiting, so a refused import is never buffered; it keeps both until the
+request ends. Once the body is read, the import waits up to 30 seconds to be
+processed; an export takes no upload slot and waits up to 10 seconds. If the
+wait expires, either answers 409. The import then parses the document once into
+its top-level members, once strictly, and runs each data type's checks once.
 Export runs the same data checks before returning a file so a profile can
 import what it downloads.
+
+An import's body has 5 minutes to arrive, not the default 30 seconds, so a
+64 MiB document needs about 1.8 Mbit/s. An import that receives no bytes for
+30 seconds times out with 408 (`idleTimeoutBody`), freeing its upload slot and
+account. Four slow uploads block further imports, but not exports by other
+accounts. A document's buffer can grow to twice its size, so holding four of
+the largest can take about 512 MiB, besides what processing two of them takes.
 
 Every imported document, and every account document of a restore set,
 passes one bounds check after it decodes (`userdata.CheckBounds`): a

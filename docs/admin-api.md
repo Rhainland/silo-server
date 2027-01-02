@@ -347,13 +347,20 @@ field. For the devices that hold a direct path now, whether or not they are
 playing, read [the peers list](direct-connections-api.md#peers-read).
 
 `stream_location` on each admin session row reports `local` or `remote` using
-the same trusted client-IP and provider-path classification as the bitrate
-policy. Private, loopback, and link-local clients on the default path are local;
-provider paths and public or unknown client addresses are remote. A client is
-also unknown, and so remote, when its request came through a forwarder outside
-`clientip.trusted_proxies`, or a trusted proxy's forwarding headers name no
-usable client address: the resolved address is then the forwarder's own. The web
-Activity panel shows this separately from the access-network badge.
+the same trusted client-IP and network-path classification as the bitrate
+policy. On the default path, private, loopback, and link-local clients are
+local, as are clients in `clientip.local_networks` (`SILO_LOCAL_NETWORKS`). That
+setting takes a comma-separated list of CIDR ranges an administrator adds, such
+as a home network's public IPv6 prefix. Listed clients get the local bitrate
+limit and Auto quality planning, and Jellyfin clients are told they are in
+network. The list does not trust forwarders or change sign-in or rate limits.
+Direct paths and provider paths are remote even when the client's address is
+listed. Any unlisted public address or unknown client address is also remote. A
+client is also unknown (and remote) when its request arrives through a forwarder
+outside `clientip.trusted_proxies`, or when a trusted proxy's forwarding headers
+name no usable client address; in both cases, the resolved address is the
+forwarder's own. The web Activity panel shows the stream location separately
+from the access-network badge.
 `GET /api/v2/admin/sessions/capabilities` advertises `stream_location` for client
 feature detection. The displayed location is fixed at playback negotiation,
 even if a later media request arrives over another network path. A session's
@@ -425,9 +432,10 @@ session rows: the pixel height of the source's primary video track.
 (`1600p`). A client compares the target height with `source_video_height` to
 tell a full-resolution transcode from a downscale.
 
-`silo_playback_routing_decisions_total` counts routing outcomes with bounded
-`workload`, `execution`, `egress`, `outcome`, and `reason` labels. It never
-labels observations with playback-session or node identity.
+`silo_playback_routing_decisions_total` counts non-dry-run routing resolutions
+with bounded `workload`, `execution`, `egress`, `outcome`, and `reason` labels
+(see [observability](architecture/observability.md)). It never labels
+observations with playback-session or node identity.
 
 ## `GET /api/v2/admin/nodes`
 
@@ -998,8 +1006,10 @@ inherited directory) and `download_artifact_max_bytes_override` (bytes, `0` for 
 budget; `null` or `-1` restores `download.artifact_max_bytes`) are writable here too.
 A new budget applies at the next storage maintenance pass. A new directory applies
 when the node restarts; files in the old directory are not moved, so in-use files are
-prepared again and cached ones are dropped. See
-[prepared download storage](architecture/download-storage.md).
+prepared again and cached ones are dropped. Silo does not delete the old directory or
+its files, including the default `download-artifacts` directory inside the node's
+transcode directory. Delete the old directory by hand after the node restarts on the
+new one. See [prepared download storage](architecture/download-storage.md).
 
 `source_access` (`local` or `core`) is writable here for a transcode node; a
 proxy accepts only `local`, and anything else is `422 validation_failed`. See

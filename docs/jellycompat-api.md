@@ -405,10 +405,12 @@ date, ratings), the page reaching them and the last page do the same.
 
 A browse of movies and series without `Limit`, such as a library's
 `/Items?ParentId={libraryId}&Recursive=true` or an unplayed list, returns every
-match, as in Jellyfin. That supports Seerr's one-request library sync. The
-24-row default without `Limit` applies to searches, requests with a filter Silo
-ignores (such as `HasThemeSong`), collection listings, lists that can return
-episodes, and most resume, played, and favorites lists without another catalog
+match, as in Jellyfin. That supports Seerr's one-request library sync. A played
+list (`/Items?IsPlayed=true`) without `Limit` returns every watched movie and
+episode the viewer can see, for apps that import a watch history in one request.
+The 24-row default without `Limit` applies to searches, requests with a filter
+Silo ignores (such as `HasThemeSong`), collection listings, catalog browses that
+can return episodes, and most resume and favorites lists without another catalog
 filter. In a movie and series browse, `MediaTypes` without `Video` returns
 nothing.
 
@@ -958,7 +960,7 @@ returning a `PlaySessionId` it could not store, since other API servers could
 not resolve it.
 
 The HLS master playlist (`/Videos/{id}/master.m3u8` and its `audio-v2`,
-`hevc-v1`, `remux-v1`, `remux-ts-v1` and `remux-dv-v1` forms) answers HEAD as
+`hevc-v1`, `remux-v1`, `remux-ts-v1`, `remux-dv-v1` and `remux-hvc1-v1` forms) answers HEAD as
 well as GET, as Jellyfin does for its master playlists; DLNA controllers check
 a `TranscodingUrl` with HEAD before handing it to a TV. A HEAD answers `200`
 with the playlist content type and no body, `404` when the media file is gone,
@@ -1037,6 +1039,15 @@ Vision bitstream. Explicit exclusions and all other codec, audio, sample-entry,
 resolution, and level constraints remain enforced. HDR10-only clients do not
 gain this Dolby Vision-preserving route. Original-file direct play is unchanged.
 
+HEVC without Dolby Vision is copied into HLS fMP4 without setting a tag, so
+FFmpeg writes `hev1` unless the source already carries `hvc1`. When a client's
+conditions allow no default copy but accept `VideoCodecTag` `hvc1`, as Apple
+client profiles require, `PlaybackInfo` offers the same copy tagged `hvc1`, and
+every restart of that play keeps the tag. Other clients stay on the default
+stream; with stock FFmpeg, `hvc1` also keeps parameter sets only in the init
+segment, while the FFmpeg Silo ships writes them in-band. An MPEG-TS copy never
+meets a required `VideoCodecTag`.
+
 When a client's `VideoRangeType` conditions reject a Dolby Vision stream with
 an HDR10 base layer (HEVC profile 7, or profile 8 with compatibility ID 1) but
 accept HDR10, `PlaybackInfo` offers an HLS remux that strips the Dolby Vision
@@ -1095,7 +1106,7 @@ session's HLS route. MPEG-TS segments (encoded H.264, `remux-ts-v1`, and
 copied MPEG-2 video) carry the muxer's shift of twice `-max_delay` (10 s): with
 `CopyTimestamps=true` the map is `MPEGTS:900000`, as in Jellyfin, and otherwise
 the start position plus that shift. fMP4 segments (`remux-v1`, `remux-dv-v1`,
-`hevc-v1`, and other copied-video routes) keep the source clock, so the map is
+`remux-hvc1-v1`, `hevc-v1`, and other copied-video routes) keep the source clock, so the map is
 `MPEGTS:0` or the start position. Direct play and progressive remux have no
 HLS segments and get the same map as fMP4. JSON track events apply the same clipping and timestamp
 rebasing; an empty timing window returns `TrackEvents: []`. Raw ASS requests requiring conversion or time-window rewriting
@@ -1172,6 +1183,23 @@ session up, two indexed reads, on whichever node answers. A revoked or expired
 login session ends the compat session with `401`; a lookup that fails is a
 retryable `503` and keeps it. `sa_` API keys have no login session and are checked
 as keys instead.
+
+A compat session also has its own expiry, `jellyfin_compat.session_ttl` after sign-in. A
+request with less than half left renews it in full, and refreshing the bridged tokens
+renews the login session too. An app in regular use stays signed in unless a sign-in
+provider can no longer re-check the account (for example, it issued no refresh token).
+That login session ends `auth.refresh_token_expiry` after the provider last vouched for
+the account; see "provider re-check" in the [auth API](auth-api.md#login-sessions). With
+the defaults, an idle app is signed out by the login session (`auth.refresh_token_expiry`,
+`720h`) long before the compat session's `87600h`.
+
+When a server starts, it shortens stored compat sessions that would outlast its limit, so
+they end that long after the start. A shorter limit therefore reaches apps already signed
+in, without signing them out at the restart. An app in use keeps renewing. An idle one is
+signed out no later than one new period after the restart, even if it was idle for longer
+before; its login session can end first. A session that a server with a longer limit
+writes later is shortened on its next request. Signing the account out ends its sessions
+at once.
 
 With the Postgres user store, deleting a profile deletes the compatibility sessions
 signed in as it in the same transaction, so their next request gets `401` on every
