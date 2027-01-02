@@ -339,8 +339,8 @@ func (b *parsedAudiobook) populateFromTags(tags map[string]string) {
 	// Libation and tone write the position to "part". Its name says less than
 	// the tags above, so it comes last and only with a number in it: other text
 	// must not keep the folder's position from being used. It is read after the
-	// title, which it must not shorten: Libation writes the title "Saga 2" with
-	// the album "Saga 2: A Novel", and "A Novel" names no book.
+	// title, which it must not shorten: a file titled "Saga 2" with the album
+	// "Saga 2: A Novel" is not called "A Novel".
 	if b.SeriesPosition == "" && parseSeriesIndex(tags["part"]) != nil {
 		b.SeriesPosition = strings.TrimSpace(tags["part"])
 	}

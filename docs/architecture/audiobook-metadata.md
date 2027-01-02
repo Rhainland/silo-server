@@ -307,9 +307,10 @@ write are in `internal/scanner/audiobook_tags.go`:
   else. `composer` is the last resort.
 - Series position: the first of `series-part`, `mvin` and `movement`, then the
   position in a `grouping` that names the series, then `part`, where Libation
-  and tone write it. `part` counts only when it holds a number, and not when it
-  differs between the files of one book, where it numbers the files. It never
-  removes a series prefix from the title, as the other position tags can.
+  and tone write it. `part` counts only when it begins with a number
+  (optionally after a word such as `Book`) and every file of the book has the
+  same value; differing values number the files instead. Unlike the other
+  position tags, `part` never removes a series prefix from the title.
 - Series without a position: a `grouping` tag counts only when it ends in a
   position, because it often holds a category or a work name, or when
   `album_artist` repeats it and no author's name appears in it, as inAudible

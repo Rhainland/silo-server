@@ -146,7 +146,7 @@ func TestAudiobookSeriesPositionFromPartTag(t *testing.T) {
 	}
 }
 
-// Libation titles a numbered book "Saga 2" and adds the subtitle in the album.
+// A numbered book can be titled "Saga 2" and have its subtitle only in the album.
 // The position in "part" must not cut that title down to the subtitle.
 func TestAudiobookPartTagKeepsTitle(t *testing.T) {
 	var book parsedAudiobook
