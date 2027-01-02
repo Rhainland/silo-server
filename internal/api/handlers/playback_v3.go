@@ -3012,17 +3012,12 @@ func (h *PlaybackHandler) startPlannedPlaybackV3(r *http.Request, userID int, pr
 		defer cancel()
 		r = r.WithContext(preparation)
 	}
-	abort := func() { _ = h.stopPlaybackSessionByID(context.WithoutCancel(r.Context()), session.ID, "") }
-	// discard is an abort without history or a provider notice.
-	discard := func() {
+	// A failed start played nothing. An ordinary stop would save the start
+	// position as watch history and a resume point, and tell watch providers.
+	abort := func() {
 		cleanup, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), partyCleanupTimeout)
 		defer cancel()
 		h.discardRefusedStartSessionV3(cleanup, session.ID)
-	}
-	if intent.partyRevision != 0 || result.OptionalRoute() {
-		// Neither a failed preparation nor a refused optional route has
-		// actually played.
-		abort = discard
 	}
 	if req.ProgressPersistence == playback.ProgressPersistenceClientV3 || !sessionKeepsMultipartProgressV3(effectiveFile, req.ClientFeatures) {
 		if err := h.sessionMgr.SetProgressPersistenceDisabled(session.ID, true); err != nil {
@@ -3038,9 +3033,6 @@ func (h *PlaybackHandler) startPlannedPlaybackV3(r *http.Request, userID int, pr
 		abort()
 		return playback.DecisionResponseV3{}, &transportErrorV3{reason: "internal_error", message: "Failed to select the playback audio track.", cause: err}
 	}
-	// From here the session holds the start position, which an ordinary stop
-	// saves as watch history and a resume point. A failed start played nothing.
-	abort = discard
 	position := floatOrZeroHandlerV3(req.StartPosition)
 	if err := h.sessionMgr.UpdateProgress(session.ID, position, intent.partyRevision != 0); err != nil {
 		abort()
@@ -3126,9 +3118,7 @@ func (h *PlaybackHandler) startPlannedPlaybackV3(r *http.Request, userID int, pr
 		// Read before the cleanup below, which can outlast the deadline.
 		reservationExpired := !deadline.IsZero() && !time.Now().Before(deadline)
 		transport.rollback()
-		// No client got this plan, so nothing played. The client may send the
-		// start again, and each try would add a history entry.
-		discard()
+		abort()
 		// A database connect timeout is a DeadlineExceeded too, with time left.
 		if reservationExpired && errors.Is(saveErr, context.DeadlineExceeded) {
 			return playback.DecisionResponseV3{}, &transportErrorV3{reason: routePreparationFailedReasonV3, message: "The playback transport did not become ready in time.", retryable: true, cause: saveErr}
