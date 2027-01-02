@@ -1701,27 +1701,26 @@ profile hides itself still participate in personal record transfer. Catalog
 access still controls exported metadata even if the profile hid its last
 allowed library.
 
-An account runs one export or import at a time; a second is refused (409). A
-server holds at most eight import documents, arriving, waiting, or being
-processed, and processes at most two exports and imports at once. They are
-separate limits because a slow upload costs only memory, while processing
-holds a pool connection for a whole transaction. An import takes its account
-and an upload slot before its body is read (an operation middleware on
-`importProfile`), without waiting, so an import refused for want of a slot
-is never buffered, and keeps both until it ends. Once the body is in, it
-waits up to a minute for its turn to be processed; an export takes no upload
-slot and waits up to 10 seconds. Past that they answer 409. The import then
-parses the document once into its top-level members, once strictly, and runs
-each data type's checks once.
+Per server, an account runs one export or import at a time; a second is refused
+(409). Each server holds at most four import documents (arriving, waiting, or
+being processed) and processes at most two exports and imports at once. These
+limits are separate because a slow upload costs only memory, while processing
+holds a pool connection for a whole transaction. Before reading the body,
+operation middleware on `importProfile` claims the account and an upload slot
+without waiting, so a refused import is never buffered; it keeps both until the
+request ends. Once the body is read, the import waits up to 30 seconds to be
+processed; an export takes no upload slot and waits up to 10 seconds. If the
+wait expires, either answers 409. The import then parses the document once into
+its top-level members, once strictly, and runs each data type's checks once.
 Export runs the same data checks before returning a file so a profile can
 import what it downloads.
 
 An import's body has 5 minutes to arrive, not the default 30 seconds, so a
-64 MiB document needs about 1.8 Mbit/s. An upload that stalls keeps its slot
-and its account until then, so eight of them refuse further imports, but not
-exports by other accounts. A document's buffer can grow to twice its size:
-eight of the largest documents can hold about 1 GiB, besides what processing
-two of them takes.
+64 MiB document needs about 1.8 Mbit/s. An import that receives no bytes for
+30 seconds times out with 408 (`idleTimeoutBody`), freeing its upload slot and
+account. Four slow uploads block further imports, but not exports by other
+accounts. A document's buffer can grow to twice its size, so holding four of
+the largest can take about 512 MiB, besides what processing two of them takes.
 
 Every imported document, and every account document of a restore set,
 passes one bounds check after it decodes (`userdata.CheckBounds`): a
