@@ -117,7 +117,7 @@ func (t *LLMTranslator) Translate(ctx context.Context, req TranslateRequest, onB
 		for i, g := range groups[doneSegs-len(batch) : doneSegs] {
 			for _, cue := range g.cues {
 				before, _, after := splitStyle(req.Cues[cue])
-				out[cue].Lines = splitCueLines(before + strings.TrimSpace(batch[i].Text) + after)
+				out[cue].Lines = splitCueLines(before + strings.TrimRight(batch[i].Text, " \t\r\n") + after)
 				filled = append(filled, out[cue])
 			}
 		}

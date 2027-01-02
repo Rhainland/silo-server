@@ -38,7 +38,7 @@ var (
 	// styledText matches a cue whose formatting only surrounds its text:
 	// opening tags, text without markup, closing tags.
 	styledText = func() *regexp.Regexp {
-		const tags = `((?:</?(?:font|[bius])(?:\s[^>]*)?>|\{\\[^}]*\}|\s)*)`
+		const tags = `((?:</?(?:font(?:\s[^>]*)?|[bius])\s*>|\{\\[^}]*\}|\s)*)`
 		return regexp.MustCompile(`(?i)^` + tags + `([^<{]*[^<{\s])` + tags + `$`)
 	}()
 

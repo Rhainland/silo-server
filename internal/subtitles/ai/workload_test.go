@@ -201,6 +201,7 @@ func TestSplitStyleKeepsMarkupItCannotPutBack(t *testing.T) {
 		{"<i>One\ntwo</i>", "<i>", "One\ntwo", "</i>"},
 		{"<i>One</i>\n<i>two</i>", "", "<i>One</i>\n<i>two</i>", ""},
 		{"<Bob> I <3 you", "", "<Bob> I <3 you", ""},
+		{"<I don't know!>\nWhat?", "", "<I don't know!>\nWhat?", ""}, // foreign speech
 		{"{sighs} Fine", "", "{sighs} Fine", ""},
 		{"<i></i>", "", "<i></i>", ""},
 	}
