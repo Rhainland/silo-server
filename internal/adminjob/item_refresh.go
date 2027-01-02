@@ -637,7 +637,7 @@ func (e *ItemRefreshExecutor) Execute(ctx context.Context, req ItemRefreshReques
 	case req.Mode == ItemRefreshModeQuick || audiobook:
 		scanCtx = scanner.WithAudiobookTagReread(scanCtx, req.RefreshContentID)
 	}
-	ingestResult, err := ingest(scanCtx, folder, req.ScanPath)
+	ingestResult, err := ingest(scanner.WithPodcastReread(scanCtx), folder, req.ScanPath)
 	stopScanHeartbeat()
 	if err != nil {
 		return nil, fmt.Errorf("scan scope: %w", failDirectScan(ctx, e.scanRuns, scanRun, err))
@@ -741,7 +741,6 @@ func (e *ItemRefreshExecutor) Execute(ctx context.Context, req ItemRefreshReques
 	// list-cache generation, so emitting it earlier lets a rail rebuild from
 	// pre-refresh titles/posters and serve them for the whole cache TTL.
 	e.publish(cache.EventScanComplete, strconv.Itoa(req.ScanFolderID))
-	e.publish(cache.EventMetadataUpdated, refreshContentID)
 	announced = true
 	e.announceItemChanged(ctx, req, refreshContentID, movedContentIDs(moves, refreshContentID, req.RequestedSeriesID), scanResult, matched)
 
@@ -798,8 +797,8 @@ func (e *ItemRefreshExecutor) prepareCompleteRefresh(ctx context.Context, folder
 			return fmt.Errorf("deleting group claims: %w", err)
 		}
 	}
-	// The podcast scanner finds a show by the files linked to it and rewrites
-	// the show and its episodes from their tags on every scan. Clearing those
+	// The podcast scanner finds a show by the files linked to it, and a refresh
+	// has it rewrite the show and its episodes from their tags. Clearing those
 	// links would make it mint new show and episode IDs, detaching favorites,
 	// progress and history, so a podcast keeps its links (issue #3405).
 	if librarykind.IsPodcast(folder.Type) {

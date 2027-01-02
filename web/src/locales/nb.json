@@ -197,10 +197,22 @@
       "value": "Prøv igjen"
     }
   ],
+  "detail.aired": [
+    {
+      "type": 0,
+      "value": "Sendt"
+    }
+  ],
   "detail.error.loadEpisodes": [
     {
       "type": 0,
       "value": "Kunne ikke laste inn episoder."
+    }
+  ],
+  "detail.released": [
+    {
+      "type": 0,
+      "value": "Utgitt"
     }
   ],
   "error.account_disabled": [
@@ -2919,6 +2931,18 @@
       "value": "Lysstyrken lagres bare på denne enheten. Andre enheter bruker profilens innstillinger."
     }
   ],
+  "settings.subtitles.chooseLanguageNote": [
+    {
+      "type": 0,
+      "value": "Velg et foretrukket undertekstspråk. Uten et språk kan bare tvungne undertekster vises."
+    }
+  ],
+  "settings.subtitles.chooseLanguageTitle": [
+    {
+      "type": 0,
+      "value": "Velg et undertekstspråk"
+    }
+  ],
   "settingsManifest.catalog.hide_unwatched_episode_images.description": [
     {
       "type": 0,
@@ -3463,6 +3487,24 @@
     {
       "type": 0,
       "value": "Lysstyrke for undertekster"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.description": [
+    {
+      "type": 0,
+      "value": "Brukes når en tittel ikke har undertekster på det foretrukne språket ditt."
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.label": [
+    {
+      "type": 0,
+      "value": "Reservespråk for undertekster"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.unsetLabel": [
+    {
+      "type": 0,
+      "value": "Ingen"
     }
   ],
   "settingsManifest.playback.subtitle_language.description": [
@@ -4535,6 +4577,12 @@
     {
       "type": 0,
       "value": "Det finnes ingen programinformasjon for denne kanalen på dette tidspunktet."
+    }
+  ],
+  "tv.detail.repeat": [
+    {
+      "type": 0,
+      "value": "Reprise"
     }
   ],
   "tv.guide.noListings": [
@@ -48660,7 +48708,7 @@
   "web.admin.homeRows.commandDialog.description": [
     {
       "type": 0,
-      "value": "Søk i og åpne administrasjonsseksjoner."
+      "value": "Skriv inn et navn eller et spørsmål for å åpne en innstilling eller side."
     }
   ],
   "web.admin.homeRows.commandDialog.matchCount": [
@@ -48698,25 +48746,31 @@
   "web.admin.homeRows.commandDialog.noMatches": [
     {
       "type": 0,
-      "value": "Ingen administrasjonsseksjoner samsvarer"
+      "value": "Ingen samsvarende innstillinger eller sider"
+    }
+  ],
+  "web.admin.homeRows.commandDialog.personalSettings": [
+    {
+      "type": 0,
+      "value": "Dine innstillinger"
     }
   ],
   "web.admin.homeRows.commandDialog.resultsLabel": [
     {
       "type": 0,
-      "value": "Administrasjonsseksjoner"
+      "value": "Innstillinger og adminsider"
     }
   ],
   "web.admin.homeRows.commandDialog.searchLabel": [
     {
       "type": 0,
-      "value": "Søk i administrasjonsseksjoner"
+      "value": "Søk i innstillinger og adminsider"
     }
   ],
   "web.admin.homeRows.commandDialog.searchPlaceholder": [
     {
       "type": 0,
-      "value": "Søk i administrasjonsseksjoner …"
+      "value": "Søk i innstillinger eller skriv et spørsmål …"
     }
   ],
   "web.admin.homeRows.commandDialog.sectionCount": [
@@ -48754,7 +48808,7 @@
   "web.admin.homeRows.commandDialog.title": [
     {
       "type": 0,
-      "value": "Søk i administrasjonsseksjoner"
+      "value": "Søk i innstillinger og adminsider"
     }
   ],
   "web.admin.homeRows.delete.failed": [
@@ -73136,6 +73190,18 @@
       "value": "Vis på det lokale nettverket"
     }
   ],
+  "web.admin.settings.general.network.localNetworks.description": [
+    {
+      "type": 0,
+      "value": "Kommaseparerte CIDR-områder som regnes som lokale for bithastighetsgrenser og kvaliteten Auto, i tillegg til private områder."
+    }
+  ],
+  "web.admin.settings.general.network.localNetworks.label": [
+    {
+      "type": 0,
+      "value": "Lokale nettverk"
+    }
+  ],
   "web.admin.settings.general.network.localUrl.description": [
     {
       "type": 0,
@@ -92291,13 +92357,13 @@
   "web.admin.shell.search.label": [
     {
       "type": 0,
-      "value": "Søk i adminseksjoner"
+      "value": "Søk i innstillinger og adminsider"
     }
   ],
   "web.admin.shell.search.title": [
     {
       "type": 0,
-      "value": "Søk i adminseksjoner ("
+      "value": "Søk i innstillinger og adminsider ("
     },
     {
       "type": 1,
@@ -97945,7 +98011,7 @@
   "web.admin.tv.builder.how.help": [
     {
       "type": 0,
-      "value": "Det som går nå, spilles ferdig etter en endring."
+      "value": "Det som går nå, spilles ferdig med mindre du erstatter det når du lagrer."
     }
   ],
   "web.admin.tv.builder.how.moviesOnlyHelp": [
@@ -98428,6 +98494,94 @@
       "value": "Ny kanal"
     }
   ],
+  "web.admin.tv.builder.onAir.keep": [
+    {
+      "type": 0,
+      "value": "La det spilles ferdig"
+    }
+  ],
+  "web.admin.tv.builder.onAir.noViewers": [
+    {
+      "type": 0,
+      "value": "Ingen ser på denne kanalen akkurat nå."
+    }
+  ],
+  "web.admin.tv.builder.onAir.playing": [
+    {
+      "type": 0,
+      "value": "«"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "» går til "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". La det spilles ferdig før den nye tidsplanen starter, eller erstatt det nå."
+    }
+  ],
+  "web.admin.tv.builder.onAir.replace": [
+    {
+      "type": 0,
+      "value": "Erstatt det nå"
+    }
+  ],
+  "web.admin.tv.builder.onAir.title": [
+    {
+      "type": 0,
+      "value": "Vil du erstatte programmet som går nå?"
+    }
+  ],
+  "web.admin.tv.builder.onAir.viewers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hvis du erstatter det nå, stoppes avspillingen for "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " nåværende seer. Seeren kan åpne kanalen igjen."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hvis du erstatter det nå, stoppes avspillingen for alle "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " nåværende seere. De kan åpne kanalen igjen."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
   "web.admin.tv.builder.opensNewTab": [
     {
       "type": 0,
@@ -98554,6 +98708,12 @@
       "value": "Velg kilder, filtrer med regler, og velg en avspillingsrekkefølge. Forhåndsvisningen oppdateres fortløpende."
     }
   ],
+  "web.admin.tv.builder.plays.librariesGone": [
+    {
+      "type": 0,
+      "value": "Bibliotekene denne kanalen spiller fra, er slettet. Velg hvilke biblioteker den skal spille fra nå."
+    }
+  ],
   "web.admin.tv.builder.plays.needsResave": [
     {
       "type": 0,
@@ -98564,6 +98724,12 @@
     {
       "type": 0,
       "value": "Regler"
+    }
+  ],
+  "web.admin.tv.builder.plays.someLibrariesGone": [
+    {
+      "type": 0,
+      "value": "Et bibliotek denne kanalen spilte fra, er slettet. Den fortsetter å spille fra de andre."
     }
   ],
   "web.admin.tv.builder.plays.unfinished": [
@@ -99254,6 +99420,12 @@
     {
       "type": 0,
       "value": "Angi en gyldig minimumsvarighet for programguiden."
+    }
+  ],
+  "web.admin.tv.builder.save.needsLibrary": [
+    {
+      "type": 0,
+      "value": "Kan ikke lagre ennå: velg et bibliotek."
     }
   ],
   "web.admin.tv.builder.save.needsName": [
@@ -103163,6 +103335,48 @@
       "value": "Kanalrekkefølge"
     }
   ],
+  "web.admin.tv.collections.filter.grantedHelp": [
+    {
+      "type": 0,
+      "value": "Bare profiler med direkte tilgang ser filteret. Andre profiler kan fortsatt se kanaler de har tilgang til."
+    }
+  ],
+  "web.admin.tv.collections.filter.help": [
+    {
+      "type": 0,
+      "value": "Denne innstillingen styrer også samlingens rad Sendes nå på Hjem. Den endrer ikke kanaltilgangen, som du administrerer under Brukere og Tilgangsgrupper."
+    }
+  ],
+  "web.admin.tv.collections.filter.limited": [
+    {
+      "type": 0,
+      "value": "Programguidefilter bare for profiler med direkte tilgang"
+    }
+  ],
+  "web.admin.tv.collections.filter.show": [
+    {
+      "type": 0,
+      "value": "Vis som standard"
+    }
+  ],
+  "web.admin.tv.collections.filter.showHelp": [
+    {
+      "type": 0,
+      "value": "Profiler ser filteret hvis de kan se en kanal i samlingen. Barneprofiler trenger alltid direkte tilgang."
+    }
+  ],
+  "web.admin.tv.collections.filter.shown": [
+    {
+      "type": 0,
+      "value": "Programguidefilter vises som standard"
+    }
+  ],
+  "web.admin.tv.collections.filter.title": [
+    {
+      "type": 0,
+      "value": "Programguidefilter"
+    }
+  ],
   "web.admin.tv.collections.granted.account": [
     {
       "type": 0,
@@ -103451,6 +103665,12 @@
       "value": "Forhåndsvisning"
     }
   ],
+  "web.admin.tv.collections.profileHelp": [
+    {
+      "type": 0,
+      "value": "Disse tilgangene vises også under Brukere, i Live-tillatelsene til hver profil. Barneprofiler trenger direkte tilgang. Aldersgrenser og bibliotekbegrensninger gjelder fortsatt."
+    }
+  ],
   "web.admin.tv.collections.profileLimit": [
     {
       "type": 0,
@@ -103463,6 +103683,34 @@
     {
       "type": 0,
       "value": " profiler kan få tilgang. Fjern noen profiler før du lagrer."
+    }
+  ],
+  "web.admin.tv.collections.profilePermissions": [
+    {
+      "type": 0,
+      "value": "Profiltillatelser"
+    }
+  ],
+  "web.admin.tv.collections.reorder.drag": [
+    {
+      "type": 0,
+      "value": "Endre rekkefølgen for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderChanged": [
+    {
+      "type": 0,
+      "value": "Samlingslisten er endret. Se gjennom den nyeste rekkefølgen og prøv igjen."
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderFailed": [
+    {
+      "type": 0,
+      "value": "Kunne ikke lagre rekkefølgen på samlingene."
     }
   ],
   "web.admin.tv.collections.saveDetails": [
@@ -110608,6 +110856,12 @@
     {
       "type": 0,
       "value": "Stoppes først"
+    }
+  ],
+  "web.admin.tv.warning.onAirKept": [
+    {
+      "type": 0,
+      "value": "Programmet som går nå, ble ikke erstattet. Det spilles ferdig."
     }
   ],
   "web.admin.tv.warning.scheduleCapped": [
@@ -122026,6 +122280,258 @@
     {
       "type": 0,
       "value": "Brukernavn"
+    }
+  ],
+  "web.books.home.allSeries": [
+    {
+      "type": 0,
+      "value": "Alle serier"
+    }
+  ],
+  "web.books.home.bookCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " bok"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " bøker"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.bookDetails": [
+    {
+      "type": 0,
+      "value": "Bokdetaljer"
+    }
+  ],
+  "web.books.home.bookInSeries": [
+    {
+      "type": 0,
+      "value": "Bok "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " i "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    }
+  ],
+  "web.books.home.continueListening": [
+    {
+      "type": 0,
+      "value": "Fortsett å lytte"
+    }
+  ],
+  "web.books.home.continueReading": [
+    {
+      "type": 0,
+      "value": "Fortsett å lese"
+    }
+  ],
+  "web.books.home.finished": [
+    {
+      "type": 0,
+      "value": "Fullført"
+    }
+  ],
+  "web.books.home.finishedCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " bok fullført"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " bøker fullført"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.finishedInYear": [
+    {
+      "type": 0,
+      "value": "Fullført i "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    }
+  ],
+  "web.books.home.missingCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ikke i biblioteket"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ikke i biblioteket"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.missingNumbers": [
+    {
+      "type": 0,
+      "value": "Ikke i biblioteket: "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    }
+  ],
+  "web.books.home.moreInProgress": [
+    {
+      "type": 0,
+      "value": "Flere påbegynte"
+    }
+  ],
+  "web.books.home.next": [
+    {
+      "type": 0,
+      "value": "Neste"
+    }
+  ],
+  "web.books.home.nextTitle": [
+    {
+      "type": 0,
+      "value": "Neste: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.books.home.now": [
+    {
+      "type": 0,
+      "value": "Nå"
+    }
+  ],
+  "web.books.home.onWatchlist": [
+    {
+      "type": 0,
+      "value": "På huskelisten din"
+    }
+  ],
+  "web.books.home.openAudiobook": [
+    {
+      "type": 0,
+      "value": "Lytt til lydboken"
+    }
+  ],
+  "web.books.home.openEbook": [
+    {
+      "type": 0,
+      "value": "Åpne e-boken"
+    }
+  ],
+  "web.books.home.recentlyAdded": [
+    {
+      "type": 0,
+      "value": "Nylig lagt til"
+    }
+  ],
+  "web.books.home.showMore": [
+    {
+      "type": 0,
+      "value": "Vis mer"
+    }
+  ],
+  "web.books.home.startListening": [
+    {
+      "type": 0,
+      "value": "Begynn å lytte"
+    }
+  ],
+  "web.books.home.startReading": [
+    {
+      "type": 0,
+      "value": "Begynn å lese"
+    }
+  ],
+  "web.books.home.startSeries": [
+    {
+      "type": 0,
+      "value": "Begynn på en serie"
+    }
+  ],
+  "web.books.home.viewAll": [
+    {
+      "type": 0,
+      "value": "Vis alle"
+    }
+  ],
+  "web.books.home.watchlist": [
+    {
+      "type": 0,
+      "value": "Huskeliste"
     }
   ],
   "web.calendar.allLibraries": [
@@ -163900,6 +164406,46 @@
       "value": ": "
     }
   ],
+  "web.profiles.librarySelect.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " utilgjengelig bibliotek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " utilgjengelige biblioteker"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.profiles.librarySelect.unavailableHelp": [
+    {
+      "type": 0,
+      "value": "Slettet eller skjult"
+    }
+  ],
   "web.profiles.noLibraries": [
     {
       "type": 0,
@@ -172285,7 +172831,7 @@
   "web.settings.index.noMatchesHint": [
     {
       "type": 0,
-      "value": "Prøv navnet på en kategori, en funksjon eller en innstilling."
+      "value": "Prøv navnet på en innstilling, eller beskriv hva du vil endre."
     }
   ],
   "web.settings.interface.addLink": [
@@ -172858,6 +173404,16 @@
     {
       "type": 1,
       "value": "mode"
+    }
+  ],
+  "web.settings.library.summary.fallbackSubtitles": [
+    {
+      "type": 0,
+      "value": "Reserveundertekster: "
+    },
+    {
+      "type": 1,
+      "value": "language"
     }
   ],
   "web.settings.library.summary.forcedSubtitles": [

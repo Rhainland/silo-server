@@ -197,10 +197,22 @@
       "value": "Spróbuj ponownie"
     }
   ],
+  "detail.aired": [
+    {
+      "type": 0,
+      "value": "Emisja"
+    }
+  ],
   "detail.error.loadEpisodes": [
     {
       "type": 0,
       "value": "Nie udało się wczytać odcinków."
+    }
+  ],
+  "detail.released": [
+    {
+      "type": 0,
+      "value": "Data premiery"
     }
   ],
   "error.account_disabled": [
@@ -3007,6 +3019,18 @@
       "value": "Jasność jest zapisywana tylko na tym urządzeniu. Inne urządzenia używają ustawień profilu."
     }
   ],
+  "settings.subtitles.chooseLanguageNote": [
+    {
+      "type": 0,
+      "value": "Wybierz preferowany język napisów. Bez niego mogą się wyświetlać tylko napisy wymuszone."
+    }
+  ],
+  "settings.subtitles.chooseLanguageTitle": [
+    {
+      "type": 0,
+      "value": "Wybierz język napisów"
+    }
+  ],
   "settingsManifest.catalog.hide_unwatched_episode_images.description": [
     {
       "type": 0,
@@ -3551,6 +3575,24 @@
     {
       "type": 0,
       "value": "Jasność napisów"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.description": [
+    {
+      "type": 0,
+      "value": "Używany, gdy tytuł nie ma napisów w preferowanym języku."
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.label": [
+    {
+      "type": 0,
+      "value": "Zapasowy język napisów"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.unsetLabel": [
+    {
+      "type": 0,
+      "value": "Brak"
     }
   ],
   "settingsManifest.playback.subtitle_language.description": [
@@ -4623,6 +4665,12 @@
     {
       "type": 0,
       "value": "O tej porze brak informacji o programie na tym kanale."
+    }
+  ],
+  "tv.detail.repeat": [
+    {
+      "type": 0,
+      "value": "Powtórka"
     }
   ],
   "tv.guide.noListings": [
@@ -60214,7 +60262,7 @@
   "web.admin.homeRows.commandDialog.description": [
     {
       "type": 0,
-      "value": "Wyszukuj i otwieraj sekcje administracyjne."
+      "value": "Wpisz nazwę lub pytanie, aby otworzyć ustawienie lub stronę."
     }
   ],
   "web.admin.homeRows.commandDialog.matchCount": [
@@ -60274,25 +60322,31 @@
   "web.admin.homeRows.commandDialog.noMatches": [
     {
       "type": 0,
-      "value": "Brak pasujących sekcji administracyjnych"
+      "value": "Brak pasujących ustawień lub stron"
+    }
+  ],
+  "web.admin.homeRows.commandDialog.personalSettings": [
+    {
+      "type": 0,
+      "value": "Twoje ustawienia"
     }
   ],
   "web.admin.homeRows.commandDialog.resultsLabel": [
     {
       "type": 0,
-      "value": "Sekcje administracyjne"
+      "value": "Ustawienia i strony administracyjne"
     }
   ],
   "web.admin.homeRows.commandDialog.searchLabel": [
     {
       "type": 0,
-      "value": "Szukaj sekcji administracyjnych"
+      "value": "Szukaj ustawień i stron administracyjnych"
     }
   ],
   "web.admin.homeRows.commandDialog.searchPlaceholder": [
     {
       "type": 0,
-      "value": "Szukaj sekcji administracyjnych…"
+      "value": "Szukaj ustawień lub wpisz pytanie…"
     }
   ],
   "web.admin.homeRows.commandDialog.sectionCount": [
@@ -60352,7 +60406,7 @@
   "web.admin.homeRows.commandDialog.title": [
     {
       "type": 0,
-      "value": "Szukaj sekcji administracyjnych"
+      "value": "Szukaj ustawień i stron administracyjnych"
     }
   ],
   "web.admin.homeRows.delete.failed": [
@@ -88940,6 +88994,18 @@
       "value": "Pokazuj w sieci lokalnej"
     }
   ],
+  "web.admin.settings.general.network.localNetworks.description": [
+    {
+      "type": 0,
+      "value": "Zakresy CIDR rozdzielone przecinkami, które oprócz zakresów prywatnych są traktowane jako lokalne przy limitach szybkości transmisji i jakości Auto."
+    }
+  ],
+  "web.admin.settings.general.network.localNetworks.label": [
+    {
+      "type": 0,
+      "value": "Sieci lokalne"
+    }
+  ],
   "web.admin.settings.general.network.localUrl.description": [
     {
       "type": 0,
@@ -109131,13 +109197,13 @@
   "web.admin.shell.search.label": [
     {
       "type": 0,
-      "value": "Szukaj w sekcjach administracji"
+      "value": "Szukaj ustawień i stron administracyjnych"
     }
   ],
   "web.admin.shell.search.title": [
     {
       "type": 0,
-      "value": "Szukaj w sekcjach administracji ("
+      "value": "Szukaj ustawień i stron administracyjnych ("
     },
     {
       "type": 1,
@@ -115865,7 +115931,7 @@
   "web.admin.tv.builder.how.help": [
     {
       "type": 0,
-      "value": "Po zmianie bieżący program jest nadal odtwarzany do końca."
+      "value": "Bieżący program jest odtwarzany do końca, chyba że zastąpisz go podczas zapisywania."
     }
   ],
   "web.admin.tv.builder.how.moviesOnlyHelp": [
@@ -116376,6 +116442,126 @@
       "value": "Nowy kanał"
     }
   ],
+  "web.admin.tv.builder.onAir.keep": [
+    {
+      "type": 0,
+      "value": "Odtwórz do końca"
+    }
+  ],
+  "web.admin.tv.builder.onAir.noViewers": [
+    {
+      "type": 0,
+      "value": "Nikt nie ogląda teraz tego kanału."
+    }
+  ],
+  "web.admin.tv.builder.onAir.playing": [
+    {
+      "type": 0,
+      "value": "Program „"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” trwa do "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Odtwórz go do końca przed rozpoczęciem nowego harmonogramu lub zastąp go teraz."
+    }
+  ],
+  "web.admin.tv.builder.onAir.replace": [
+    {
+      "type": 0,
+      "value": "Zastąp teraz"
+    }
+  ],
+  "web.admin.tv.builder.onAir.title": [
+    {
+      "type": 0,
+      "value": "Zastąpić bieżący program?"
+    }
+  ],
+  "web.admin.tv.builder.onAir.viewers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zastąpienie go teraz zatrzyma odtwarzanie u "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " osoby oglądającej. Ta osoba może ponownie otworzyć kanał."
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zastąpienie go teraz zatrzyma odtwarzanie u wszystkich "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " osób oglądających. Te osoby mogą ponownie otworzyć kanał."
+            }
+          ]
+        },
+        "many": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zastąpienie go teraz zatrzyma odtwarzanie u wszystkich "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " osób oglądających. Te osoby mogą ponownie otworzyć kanał."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zastąpienie go teraz zatrzyma odtwarzanie u wszystkich "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " osoby oglądającej. Te osoby mogą ponownie otworzyć kanał."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
   "web.admin.tv.builder.opensNewTab": [
     {
       "type": 0,
@@ -116502,6 +116688,12 @@
       "value": "Wybierz źródła, zawęź je regułami i wybierz kolejność odtwarzania. Podgląd aktualizuje się na bieżąco."
     }
   ],
+  "web.admin.tv.builder.plays.librariesGone": [
+    {
+      "type": 0,
+      "value": "Biblioteki, z których ten kanał odtwarza treści, zostały usunięte. Wybierz, z których bibliotek ma teraz odtwarzać."
+    }
+  ],
   "web.admin.tv.builder.plays.needsResave": [
     {
       "type": 0,
@@ -116512,6 +116704,12 @@
     {
       "type": 0,
       "value": "Reguły"
+    }
+  ],
+  "web.admin.tv.builder.plays.someLibrariesGone": [
+    {
+      "type": 0,
+      "value": "Usunięto bibliotekę, z której ten kanał odtwarzał treści. Kanał nadal odtwarza treści z pozostałych."
     }
   ],
   "web.admin.tv.builder.plays.unfinished": [
@@ -117406,6 +117604,12 @@
     {
       "type": 0,
       "value": "Wpisz prawidłowy minimalny czas w przewodniku."
+    }
+  ],
+  "web.admin.tv.builder.save.needsLibrary": [
+    {
+      "type": 0,
+      "value": "Nie można jeszcze zapisać: wybierz bibliotekę."
     }
   ],
   "web.admin.tv.builder.save.needsName": [
@@ -122379,6 +122583,48 @@
       "value": "Kolejność kanałów"
     }
   ],
+  "web.admin.tv.collections.filter.grantedHelp": [
+    {
+      "type": 0,
+      "value": "Filtr widzą tylko profile z bezpośrednim dostępem. Inne profile mogą nadal oglądać kanały, do których mają dostęp."
+    }
+  ],
+  "web.admin.tv.collections.filter.help": [
+    {
+      "type": 0,
+      "value": "To ustawienie decyduje też o rzędzie „Teraz na antenie” tej kolekcji na ekranie głównym. Nie zmienia dostępu do kanałów, którym zarządzasz w sekcjach Użytkownicy i Grupy dostępu."
+    }
+  ],
+  "web.admin.tv.collections.filter.limited": [
+    {
+      "type": 0,
+      "value": "Filtr przewodnika tylko dla profili z bezpośrednim dostępem"
+    }
+  ],
+  "web.admin.tv.collections.filter.show": [
+    {
+      "type": 0,
+      "value": "Pokazuj domyślnie"
+    }
+  ],
+  "web.admin.tv.collections.filter.showHelp": [
+    {
+      "type": 0,
+      "value": "Profile widzą filtr, jeśli mogą oglądać kanał z tej kolekcji. Profile dziecięce zawsze potrzebują bezpośredniego dostępu."
+    }
+  ],
+  "web.admin.tv.collections.filter.shown": [
+    {
+      "type": 0,
+      "value": "Filtr przewodnika domyślnie widoczny"
+    }
+  ],
+  "web.admin.tv.collections.filter.title": [
+    {
+      "type": 0,
+      "value": "Filtr przewodnika"
+    }
+  ],
   "web.admin.tv.collections.granted.account": [
     {
       "type": 0,
@@ -122723,6 +122969,12 @@
       "value": "Podgląd"
     }
   ],
+  "web.admin.tv.collections.profileHelp": [
+    {
+      "type": 0,
+      "value": "Te udostępnienia są też widoczne w sekcji Użytkownicy, w uprawnieniach Live każdego profilu. Profile dziecięce potrzebują bezpośredniego dostępu. Limity kategorii wiekowej i bibliotek nadal obowiązują."
+    }
+  ],
   "web.admin.tv.collections.profileLimit": [
     {
       "type": 0,
@@ -122735,6 +122987,34 @@
     {
       "type": 0,
       "value": ". Usuń niektóre profile przed zapisaniem."
+    }
+  ],
+  "web.admin.tv.collections.profilePermissions": [
+    {
+      "type": 0,
+      "value": "Uprawnienia profili"
+    }
+  ],
+  "web.admin.tv.collections.reorder.drag": [
+    {
+      "type": 0,
+      "value": "Zmień kolejność: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderChanged": [
+    {
+      "type": 0,
+      "value": "Lista kolekcji się zmieniła. Sprawdź najnowszą kolejność i spróbuj ponownie."
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderFailed": [
+    {
+      "type": 0,
+      "value": "Nie udało się zapisać kolejności kolekcji."
     }
   ],
   "web.admin.tv.collections.saveDetails": [
@@ -131886,6 +132166,12 @@
     {
       "type": 0,
       "value": "Zostałby zatrzymany jako pierwszy"
+    }
+  ],
+  "web.admin.tv.warning.onAirKept": [
+    {
+      "type": 0,
+      "value": "Nie zastąpiono bieżącego programu. Zostanie odtworzony do końca."
     }
   ],
   "web.admin.tv.warning.scheduleCapped": [
@@ -145020,6 +145306,340 @@
     {
       "type": 0,
       "value": "Nazwa użytkownika"
+    }
+  ],
+  "web.books.home.allSeries": [
+    {
+      "type": 0,
+      "value": "Wszystkie serie"
+    }
+  ],
+  "web.books.home.bookCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książka"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książki"
+            }
+          ]
+        },
+        "many": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książki"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.bookDetails": [
+    {
+      "type": 0,
+      "value": "Szczegóły książki"
+    }
+  ],
+  "web.books.home.bookInSeries": [
+    {
+      "type": 0,
+      "value": "Książka "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " z serii "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    }
+  ],
+  "web.books.home.continueListening": [
+    {
+      "type": 0,
+      "value": "Słuchaj dalej"
+    }
+  ],
+  "web.books.home.continueReading": [
+    {
+      "type": 0,
+      "value": "Czytaj dalej"
+    }
+  ],
+  "web.books.home.finished": [
+    {
+      "type": 0,
+      "value": "Ukończone"
+    }
+  ],
+  "web.books.home.finishedCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ukończono "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książkę"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ukończono "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książki"
+            }
+          ]
+        },
+        "many": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ukończono "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ukończono "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " książki"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.finishedInYear": [
+    {
+      "type": 0,
+      "value": "Ukończone w roku "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    }
+  ],
+  "web.books.home.missingCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " poza biblioteką"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " poza biblioteką"
+            }
+          ]
+        },
+        "many": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " poza biblioteką"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " poza biblioteką"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.missingNumbers": [
+    {
+      "type": 0,
+      "value": "Brak w bibliotece: "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    }
+  ],
+  "web.books.home.moreInProgress": [
+    {
+      "type": 0,
+      "value": "Więcej w toku"
+    }
+  ],
+  "web.books.home.next": [
+    {
+      "type": 0,
+      "value": "Następna"
+    }
+  ],
+  "web.books.home.nextTitle": [
+    {
+      "type": 0,
+      "value": "Następna: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.books.home.now": [
+    {
+      "type": 0,
+      "value": "Teraz"
+    }
+  ],
+  "web.books.home.onWatchlist": [
+    {
+      "type": 0,
+      "value": "Na liście do obejrzenia"
+    }
+  ],
+  "web.books.home.openAudiobook": [
+    {
+      "type": 0,
+      "value": "Posłuchaj audiobooka"
+    }
+  ],
+  "web.books.home.openEbook": [
+    {
+      "type": 0,
+      "value": "Otwórz e-book"
+    }
+  ],
+  "web.books.home.recentlyAdded": [
+    {
+      "type": 0,
+      "value": "Ostatnio dodane"
+    }
+  ],
+  "web.books.home.showMore": [
+    {
+      "type": 0,
+      "value": "Pokaż więcej"
+    }
+  ],
+  "web.books.home.startListening": [
+    {
+      "type": 0,
+      "value": "Zacznij słuchać"
+    }
+  ],
+  "web.books.home.startReading": [
+    {
+      "type": 0,
+      "value": "Zacznij czytać"
+    }
+  ],
+  "web.books.home.startSeries": [
+    {
+      "type": 0,
+      "value": "Zacznij serię"
+    }
+  ],
+  "web.books.home.viewAll": [
+    {
+      "type": 0,
+      "value": "Pokaż wszystko"
+    }
+  ],
+  "web.books.home.watchlist": [
+    {
+      "type": 0,
+      "value": "Do obejrzenia"
     }
   ],
   "web.calendar.allLibraries": [
@@ -193994,6 +194614,70 @@
       "value": ": "
     }
   ],
+  "web.profiles.librarySelect.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " niedostępna biblioteka"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " niedostępne biblioteki"
+            }
+          ]
+        },
+        "many": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " niedostępnych bibliotek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " niedostępnej biblioteki"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.profiles.librarySelect.unavailableHelp": [
+    {
+      "type": 0,
+      "value": "Usunięto lub ukryto"
+    }
+  ],
   "web.profiles.noLibraries": [
     {
       "type": 0,
@@ -203277,7 +203961,7 @@
   "web.settings.index.noMatchesHint": [
     {
       "type": 0,
-      "value": "Wpisz nazwę kategorii, funkcji lub ustawienia."
+      "value": "Wpisz nazwę ustawienia lub opisz, co chcesz zmienić."
     }
   ],
   "web.settings.interface.addLink": [
@@ -203842,6 +204526,16 @@
     {
       "type": 1,
       "value": "mode"
+    }
+  ],
+  "web.settings.library.summary.fallbackSubtitles": [
+    {
+      "type": 0,
+      "value": "Zapasowe napisy: "
+    },
+    {
+      "type": 1,
+      "value": "language"
     }
   ],
   "web.settings.library.summary.forcedSubtitles": [

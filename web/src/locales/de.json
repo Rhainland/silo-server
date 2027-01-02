@@ -197,10 +197,22 @@
       "value": "Erneut versuchen"
     }
   ],
+  "detail.aired": [
+    {
+      "type": 0,
+      "value": "Ausgestrahlt"
+    }
+  ],
   "detail.error.loadEpisodes": [
     {
       "type": 0,
       "value": "Folgen konnten nicht geladen werden."
+    }
+  ],
+  "detail.released": [
+    {
+      "type": 0,
+      "value": "Erscheinungsdatum"
     }
   ],
   "error.account_disabled": [
@@ -2927,6 +2939,18 @@
       "value": "Die Helligkeit wird nur auf diesem Gerät gespeichert. Andere Geräte verwenden die Einstellungen des Profils."
     }
   ],
+  "settings.subtitles.chooseLanguageNote": [
+    {
+      "type": 0,
+      "value": "Wähle eine bevorzugte Untertitelsprache. Ohne sie können nur erzwungene Untertitel angezeigt werden."
+    }
+  ],
+  "settings.subtitles.chooseLanguageTitle": [
+    {
+      "type": 0,
+      "value": "Untertitelsprache wählen"
+    }
+  ],
   "settingsManifest.catalog.hide_unwatched_episode_images.description": [
     {
       "type": 0,
@@ -3471,6 +3495,24 @@
     {
       "type": 0,
       "value": "Untertitelhelligkeit"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.description": [
+    {
+      "type": 0,
+      "value": "Wird verwendet, wenn ein Titel keine Untertitel in deiner bevorzugten Sprache hat."
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.label": [
+    {
+      "type": 0,
+      "value": "Ersatzsprache für Untertitel"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.unsetLabel": [
+    {
+      "type": 0,
+      "value": "Keine"
     }
   ],
   "settingsManifest.playback.subtitle_language.description": [
@@ -4547,6 +4589,12 @@
     {
       "type": 0,
       "value": "Für diesen Sender gibt es zu dieser Zeit keine Programminformationen."
+    }
+  ],
+  "tv.detail.repeat": [
+    {
+      "type": 0,
+      "value": "Wiederholung"
     }
   ],
   "tv.guide.noListings": [
@@ -48476,7 +48524,7 @@
   "web.admin.homeRows.commandDialog.description": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen und öffnen."
+      "value": "Gib einen Namen oder eine Frage ein, um eine Einstellung oder Seite zu öffnen."
     }
   ],
   "web.admin.homeRows.commandDialog.matchCount": [
@@ -48514,25 +48562,31 @@
   "web.admin.homeRows.commandDialog.noMatches": [
     {
       "type": 0,
-      "value": "Keine passenden Admin-Bereiche"
+      "value": "Keine passenden Einstellungen oder Seiten"
+    }
+  ],
+  "web.admin.homeRows.commandDialog.personalSettings": [
+    {
+      "type": 0,
+      "value": "Deine Einstellungen"
     }
   ],
   "web.admin.homeRows.commandDialog.resultsLabel": [
     {
       "type": 0,
-      "value": "Admin-Bereiche"
+      "value": "Einstellungen und Admin-Seiten"
     }
   ],
   "web.admin.homeRows.commandDialog.searchLabel": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen"
+      "value": "Einstellungen und Admin-Seiten durchsuchen"
     }
   ],
   "web.admin.homeRows.commandDialog.searchPlaceholder": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen…"
+      "value": "Einstellungen durchsuchen oder Frage eingeben…"
     }
   ],
   "web.admin.homeRows.commandDialog.sectionCount": [
@@ -48570,7 +48624,7 @@
   "web.admin.homeRows.commandDialog.title": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen"
+      "value": "Einstellungen und Admin-Seiten durchsuchen"
     }
   ],
   "web.admin.homeRows.delete.failed": [
@@ -72916,6 +72970,18 @@
       "value": "Im lokalen Netzwerk anzeigen"
     }
   ],
+  "web.admin.settings.general.network.localNetworks.description": [
+    {
+      "type": 0,
+      "value": "Kommagetrennte CIDR-Bereiche, die zusätzlich zu privaten Bereichen für Bitratenlimits und die Qualität Auto als lokal gelten."
+    }
+  ],
+  "web.admin.settings.general.network.localNetworks.label": [
+    {
+      "type": 0,
+      "value": "Lokale Netzwerke"
+    }
+  ],
   "web.admin.settings.general.network.localUrl.description": [
     {
       "type": 0,
@@ -92131,13 +92197,13 @@
   "web.admin.shell.search.label": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen"
+      "value": "Einstellungen und Admin-Seiten durchsuchen"
     }
   ],
   "web.admin.shell.search.title": [
     {
       "type": 0,
-      "value": "Admin-Bereiche durchsuchen ("
+      "value": "Einstellungen und Admin-Seiten durchsuchen ("
     },
     {
       "type": 1,
@@ -97769,7 +97835,7 @@
   "web.admin.tv.builder.how.help": [
     {
       "type": 0,
-      "value": "Was gerade läuft, wird nach einer Änderung noch bis zum Ende gespielt."
+      "value": "Was gerade läuft, wird bis zum Ende gespielt, sofern du es beim Speichern nicht ersetzt."
     }
   ],
   "web.admin.tv.builder.how.moviesOnlyHelp": [
@@ -98248,6 +98314,94 @@
       "value": "Neuer Sender"
     }
   ],
+  "web.admin.tv.builder.onAir.keep": [
+    {
+      "type": 0,
+      "value": "Zu Ende laufen lassen"
+    }
+  ],
+  "web.admin.tv.builder.onAir.noViewers": [
+    {
+      "type": 0,
+      "value": "Gerade schaut niemand diesen Sender."
+    }
+  ],
+  "web.admin.tv.builder.onAir.playing": [
+    {
+      "type": 0,
+      "value": "„"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "“ läuft bis "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Lass die Sendung zu Ende laufen, bevor der neue Zeitplan beginnt, oder ersetze sie jetzt."
+    }
+  ],
+  "web.admin.tv.builder.onAir.replace": [
+    {
+      "type": 0,
+      "value": "Jetzt ersetzen"
+    }
+  ],
+  "web.admin.tv.builder.onAir.title": [
+    {
+      "type": 0,
+      "value": "Die laufende Sendung ersetzen?"
+    }
+  ],
+  "web.admin.tv.builder.onAir.viewers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wenn du sie jetzt ersetzt, wird die Wiedergabe für "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " Person beendet, die gerade schaut. Sie kann den Sender erneut öffnen."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wenn du sie jetzt ersetzt, wird die Wiedergabe für alle "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " Personen beendet, die gerade schauen. Sie können den Sender erneut öffnen."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
   "web.admin.tv.builder.opensNewTab": [
     {
       "type": 0,
@@ -98374,6 +98528,12 @@
       "value": "Wähle Quellen, filtere mit Regeln und lege eine Wiedergabereihenfolge fest. Die Vorschau aktualisiert sich sofort."
     }
   ],
+  "web.admin.tv.builder.plays.librariesGone": [
+    {
+      "type": 0,
+      "value": "Die Mediatheken, aus denen dieser Sender spielt, wurden gelöscht. Wähle, aus welchen Mediatheken er ab jetzt spielen soll."
+    }
+  ],
   "web.admin.tv.builder.plays.needsResave": [
     {
       "type": 0,
@@ -98384,6 +98544,12 @@
     {
       "type": 0,
       "value": "Regeln"
+    }
+  ],
+  "web.admin.tv.builder.plays.someLibrariesGone": [
+    {
+      "type": 0,
+      "value": "Eine Mediathek, aus der dieser Sender gespielt hat, wurde gelöscht. Er spielt weiter aus den übrigen."
     }
   ],
   "web.admin.tv.builder.plays.unfinished": [
@@ -99082,6 +99248,12 @@
     {
       "type": 0,
       "value": "Gib eine gültige Mindestdauer für den Programmführer ein."
+    }
+  ],
+  "web.admin.tv.builder.save.needsLibrary": [
+    {
+      "type": 0,
+      "value": "Speichern noch nicht möglich: Wähle eine Mediathek."
     }
   ],
   "web.admin.tv.builder.save.needsName": [
@@ -102931,6 +103103,48 @@
       "value": "Senderreihenfolge"
     }
   ],
+  "web.admin.tv.collections.filter.grantedHelp": [
+    {
+      "type": 0,
+      "value": "Nur Profile mit direkter Freigabe sehen den Filter. Andere Profile können weiterhin Sender schauen, auf die sie Zugriff haben."
+    }
+  ],
+  "web.admin.tv.collections.filter.help": [
+    {
+      "type": 0,
+      "value": "Diese Einstellung steuert auch die Reihe „Läuft jetzt“ der Sammlung auf der Startseite. Sie ändert nicht den Zugriff auf Sender; diesen verwaltest du unter Benutzer und Zugriffsgruppen."
+    }
+  ],
+  "web.admin.tv.collections.filter.limited": [
+    {
+      "type": 0,
+      "value": "Programmführer-Filter nur für freigegebene Profile"
+    }
+  ],
+  "web.admin.tv.collections.filter.show": [
+    {
+      "type": 0,
+      "value": "Standardmäßig anzeigen"
+    }
+  ],
+  "web.admin.tv.collections.filter.showHelp": [
+    {
+      "type": 0,
+      "value": "Profile sehen den Filter, wenn sie einen Sender der Sammlung schauen können. Kinderprofile brauchen immer eine direkte Freigabe."
+    }
+  ],
+  "web.admin.tv.collections.filter.shown": [
+    {
+      "type": 0,
+      "value": "Programmführer-Filter standardmäßig angezeigt"
+    }
+  ],
+  "web.admin.tv.collections.filter.title": [
+    {
+      "type": 0,
+      "value": "Programmführer-Filter"
+    }
+  ],
   "web.admin.tv.collections.granted.account": [
     {
       "type": 0,
@@ -103219,6 +103433,12 @@
       "value": "Vorschau"
     }
   ],
+  "web.admin.tv.collections.profileHelp": [
+    {
+      "type": 0,
+      "value": "Diese Freigaben erscheinen auch unter Benutzer in den Live-Berechtigungen des jeweiligen Profils. Kinderprofile brauchen eine direkte Freigabe. Grenzen für Altersfreigabe und Mediathek gelten weiterhin."
+    }
+  ],
   "web.admin.tv.collections.profileLimit": [
     {
       "type": 0,
@@ -103231,6 +103451,34 @@
     {
       "type": 0,
       "value": " Profilen Zugriff geben. Entferne vor dem Speichern einige Profile."
+    }
+  ],
+  "web.admin.tv.collections.profilePermissions": [
+    {
+      "type": 0,
+      "value": "Profilberechtigungen"
+    }
+  ],
+  "web.admin.tv.collections.reorder.drag": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " neu anordnen"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderChanged": [
+    {
+      "type": 0,
+      "value": "Die Liste der Sammlungen hat sich geändert. Prüfe die aktuelle Reihenfolge und versuche es erneut."
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderFailed": [
+    {
+      "type": 0,
+      "value": "Die Reihenfolge der Sammlungen konnte nicht gespeichert werden."
     }
   ],
   "web.admin.tv.collections.saveDetails": [
@@ -110330,6 +110578,12 @@
     {
       "type": 0,
       "value": "Würde zuerst gestoppt"
+    }
+  ],
+  "web.admin.tv.warning.onAirKept": [
+    {
+      "type": 0,
+      "value": "Die laufende Sendung wurde nicht ersetzt. Sie läuft bis zum Ende."
     }
   ],
   "web.admin.tv.warning.scheduleCapped": [
@@ -121728,6 +121982,258 @@
     {
       "type": 0,
       "value": "Benutzername"
+    }
+  ],
+  "web.books.home.allSeries": [
+    {
+      "type": 0,
+      "value": "Alle Reihen"
+    }
+  ],
+  "web.books.home.bookCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Buch"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bücher"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.bookDetails": [
+    {
+      "type": 0,
+      "value": "Buchdetails"
+    }
+  ],
+  "web.books.home.bookInSeries": [
+    {
+      "type": 0,
+      "value": "Band "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " von "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    }
+  ],
+  "web.books.home.continueListening": [
+    {
+      "type": 0,
+      "value": "Weiterhören"
+    }
+  ],
+  "web.books.home.continueReading": [
+    {
+      "type": 0,
+      "value": "Weiterlesen"
+    }
+  ],
+  "web.books.home.finished": [
+    {
+      "type": 0,
+      "value": "Beendet"
+    }
+  ],
+  "web.books.home.finishedCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Buch beendet"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bücher beendet"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.finishedInYear": [
+    {
+      "type": 1,
+      "value": "year"
+    },
+    {
+      "type": 0,
+      "value": " beendet"
+    }
+  ],
+  "web.books.home.missingCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nicht in der Mediathek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nicht in der Mediathek"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.missingNumbers": [
+    {
+      "type": 0,
+      "value": "Nicht in der Mediathek: "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    }
+  ],
+  "web.books.home.moreInProgress": [
+    {
+      "type": 0,
+      "value": "Weitere begonnene Titel"
+    }
+  ],
+  "web.books.home.next": [
+    {
+      "type": 0,
+      "value": "Nächstes"
+    }
+  ],
+  "web.books.home.nextTitle": [
+    {
+      "type": 0,
+      "value": "Als Nächstes: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.books.home.now": [
+    {
+      "type": 0,
+      "value": "Aktuell"
+    }
+  ],
+  "web.books.home.onWatchlist": [
+    {
+      "type": 0,
+      "value": "Auf deiner Merkliste"
+    }
+  ],
+  "web.books.home.openAudiobook": [
+    {
+      "type": 0,
+      "value": "Hörbuch anhören"
+    }
+  ],
+  "web.books.home.openEbook": [
+    {
+      "type": 0,
+      "value": "E-Book öffnen"
+    }
+  ],
+  "web.books.home.recentlyAdded": [
+    {
+      "type": 0,
+      "value": "Kürzlich hinzugefügt"
+    }
+  ],
+  "web.books.home.showMore": [
+    {
+      "type": 0,
+      "value": "Mehr anzeigen"
+    }
+  ],
+  "web.books.home.startListening": [
+    {
+      "type": 0,
+      "value": "Anhören"
+    }
+  ],
+  "web.books.home.startReading": [
+    {
+      "type": 0,
+      "value": "Lesen"
+    }
+  ],
+  "web.books.home.startSeries": [
+    {
+      "type": 0,
+      "value": "Eine Reihe beginnen"
+    }
+  ],
+  "web.books.home.viewAll": [
+    {
+      "type": 0,
+      "value": "Alle anzeigen"
+    }
+  ],
+  "web.books.home.watchlist": [
+    {
+      "type": 0,
+      "value": "Merkliste"
     }
   ],
   "web.calendar.allLibraries": [
@@ -163240,6 +163746,46 @@
       "value": ": "
     }
   ],
+  "web.profiles.librarySelect.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " nicht verfügbare Mediathek"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " nicht verfügbare Mediatheken"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.profiles.librarySelect.unavailableHelp": [
+    {
+      "type": 0,
+      "value": "Gelöscht oder ausgeblendet"
+    }
+  ],
   "web.profiles.noLibraries": [
     {
       "type": 0,
@@ -171630,7 +172176,7 @@
   "web.settings.index.noMatchesHint": [
     {
       "type": 0,
-      "value": "Versuche es mit einer Kategorie, einer Funktion oder dem Namen einer Einstellung."
+      "value": "Versuche es mit dem Namen einer Einstellung oder beschreibe, was du ändern möchtest."
     }
   ],
   "web.settings.interface.addLink": [
@@ -172195,6 +172741,16 @@
     {
       "type": 1,
       "value": "mode"
+    }
+  ],
+  "web.settings.library.summary.fallbackSubtitles": [
+    {
+      "type": 0,
+      "value": "Ersatz-Untertitel: "
+    },
+    {
+      "type": 1,
+      "value": "language"
     }
   ],
   "web.settings.library.summary.forcedSubtitles": [

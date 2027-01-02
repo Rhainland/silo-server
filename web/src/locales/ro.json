@@ -197,10 +197,22 @@
       "value": "Încercați din nou"
     }
   ],
+  "detail.aired": [
+    {
+      "type": 0,
+      "value": "Difuzat"
+    }
+  ],
   "detail.error.loadEpisodes": [
     {
       "type": 0,
       "value": "Nu s-au putut încărca episoadele."
+    }
+  ],
+  "detail.released": [
+    {
+      "type": 0,
+      "value": "Data lansării"
     }
   ],
   "error.account_disabled": [
@@ -2963,6 +2975,18 @@
       "value": "Luminozitatea este salvată doar pe acest dispozitiv. Celelalte dispozitive folosesc setările profilului."
     }
   ],
+  "settings.subtitles.chooseLanguageNote": [
+    {
+      "type": 0,
+      "value": "Alegeți o limbă preferată pentru subtitrări. Fără aceasta, pot apărea doar subtitrările forțate."
+    }
+  ],
+  "settings.subtitles.chooseLanguageTitle": [
+    {
+      "type": 0,
+      "value": "Alegeți o limbă pentru subtitrări"
+    }
+  ],
   "settingsManifest.catalog.hide_unwatched_episode_images.description": [
     {
       "type": 0,
@@ -3507,6 +3531,24 @@
     {
       "type": 0,
       "value": "Luminozitatea subtitrărilor"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.description": [
+    {
+      "type": 0,
+      "value": "Se folosește când un titlu nu are subtitrări în limba preferată."
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.label": [
+    {
+      "type": 0,
+      "value": "Limba de rezervă pentru subtitrări"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.unsetLabel": [
+    {
+      "type": 0,
+      "value": "Niciuna"
     }
   ],
   "settingsManifest.playback.subtitle_language.description": [
@@ -4579,6 +4621,12 @@
     {
       "type": 0,
       "value": "Nu există informații în ghid pentru acest canal în acest interval."
+    }
+  ],
+  "tv.detail.repeat": [
+    {
+      "type": 0,
+      "value": "Reluare"
     }
   ],
   "tv.guide.noListings": [
@@ -54056,7 +54104,7 @@
   "web.admin.homeRows.commandDialog.description": [
     {
       "type": 0,
-      "value": "Căutați și deschideți secțiuni de administrare."
+      "value": "Introduceți un nume sau o întrebare pentru a deschide o setare sau o pagină."
     }
   ],
   "web.admin.homeRows.commandDialog.matchCount": [
@@ -54105,25 +54153,31 @@
   "web.admin.homeRows.commandDialog.noMatches": [
     {
       "type": 0,
-      "value": "Nicio secțiune de administrare corespunzătoare"
+      "value": "Nicio setare sau pagină corespunzătoare"
+    }
+  ],
+  "web.admin.homeRows.commandDialog.personalSettings": [
+    {
+      "type": 0,
+      "value": "Setările dvs."
     }
   ],
   "web.admin.homeRows.commandDialog.resultsLabel": [
     {
       "type": 0,
-      "value": "Secțiuni de administrare"
+      "value": "Setări și pagini de administrare"
     }
   ],
   "web.admin.homeRows.commandDialog.searchLabel": [
     {
       "type": 0,
-      "value": "Căutați secțiuni de administrare"
+      "value": "Căutați în setări și în paginile de administrare"
     }
   ],
   "web.admin.homeRows.commandDialog.searchPlaceholder": [
     {
       "type": 0,
-      "value": "Căutați secțiuni de administrare…"
+      "value": "Căutați în setări sau introduceți o întrebare…"
     }
   ],
   "web.admin.homeRows.commandDialog.sectionCount": [
@@ -54172,7 +54226,7 @@
   "web.admin.homeRows.commandDialog.title": [
     {
       "type": 0,
-      "value": "Căutați secțiuni de administrare"
+      "value": "Căutați în setări și în paginile de administrare"
     }
   ],
   "web.admin.homeRows.delete.failed": [
@@ -80669,6 +80723,18 @@
       "value": "Afișare în rețeaua locală"
     }
   ],
+  "web.admin.settings.general.network.localNetworks.description": [
+    {
+      "type": 0,
+      "value": "Intervale CIDR separate prin virgulă care sunt considerate locale pentru limitele ratei de biți și pentru calitatea Auto, pe lângă intervalele private."
+    }
+  ],
+  "web.admin.settings.general.network.localNetworks.label": [
+    {
+      "type": 0,
+      "value": "Rețele locale"
+    }
+  ],
   "web.admin.settings.general.network.localUrl.description": [
     {
       "type": 0,
@@ -100378,13 +100444,13 @@
   "web.admin.shell.search.label": [
     {
       "type": 0,
-      "value": "Căutați în secțiunile de administrare"
+      "value": "Căutați în setări și în paginile de administrare"
     }
   ],
   "web.admin.shell.search.title": [
     {
       "type": 0,
-      "value": "Căutați în secțiunile de administrare ("
+      "value": "Căutați în setări și în paginile de administrare ("
     },
     {
       "type": 1,
@@ -106610,7 +106676,7 @@
   "web.admin.tv.builder.how.help": [
     {
       "type": 0,
-      "value": "După o modificare, ce rulează acum se redă în continuare până la final."
+      "value": "Programul care rulează acum se redă până la final, dacă nu îl înlocuiți la salvare."
     }
   ],
   "web.admin.tv.builder.how.moviesOnlyHelp": [
@@ -107109,6 +107175,110 @@
       "value": "Canal nou"
     }
   ],
+  "web.admin.tv.builder.onAir.keep": [
+    {
+      "type": 0,
+      "value": "Lăsați-l să se termine"
+    }
+  ],
+  "web.admin.tv.builder.onAir.noViewers": [
+    {
+      "type": 0,
+      "value": "Nimeni nu vizionează acest canal în acest moment."
+    }
+  ],
+  "web.admin.tv.builder.onAir.playing": [
+    {
+      "type": 0,
+      "value": "Programul „"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” rulează până la "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Lăsați-l să se termine înainte de începerea noii programări sau înlocuiți-l acum."
+    }
+  ],
+  "web.admin.tv.builder.onAir.replace": [
+    {
+      "type": 0,
+      "value": "Înlocuiți-l acum"
+    }
+  ],
+  "web.admin.tv.builder.onAir.title": [
+    {
+      "type": 0,
+      "value": "Înlocuiți programul care rulează acum?"
+    }
+  ],
+  "web.admin.tv.builder.onAir.viewers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dacă îl înlocuiți acum, redarea se va opri pentru "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " persoană care vizionează canalul. Canalul poate fi deschis din nou."
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dacă îl înlocuiți acum, redarea se va opri pentru toate cele "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " persoane care vizionează canalul. Canalul poate fi deschis din nou."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dacă îl înlocuiți acum, redarea se va opri pentru toate cele "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " de persoane care vizionează canalul. Canalul poate fi deschis din nou."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
   "web.admin.tv.builder.opensNewTab": [
     {
       "type": 0,
@@ -107235,6 +107405,12 @@
       "value": "Alegeți surse, filtrați cu reguli și alegeți o ordine de redare. Previzualizarea se actualizează în timp real."
     }
   ],
+  "web.admin.tv.builder.plays.librariesGone": [
+    {
+      "type": 0,
+      "value": "Bibliotecile din care redă acest canal au fost șterse. Alegeți din ce biblioteci să redea de acum."
+    }
+  ],
   "web.admin.tv.builder.plays.needsResave": [
     {
       "type": 0,
@@ -107245,6 +107421,12 @@
     {
       "type": 0,
       "value": "Reguli"
+    }
+  ],
+  "web.admin.tv.builder.plays.someLibrariesGone": [
+    {
+      "type": 0,
+      "value": "O bibliotecă din care reda acest canal a fost ștearsă. Canalul redă în continuare din celelalte."
     }
   ],
   "web.admin.tv.builder.plays.unfinished": [
@@ -108039,6 +108221,12 @@
     {
       "type": 0,
       "value": "Introduceți o durată minimă validă pentru ghid."
+    }
+  ],
+  "web.admin.tv.builder.save.needsLibrary": [
+    {
+      "type": 0,
+      "value": "Nu se poate salva încă: alegeți o bibliotecă."
     }
   ],
   "web.admin.tv.builder.save.needsName": [
@@ -112450,6 +112638,48 @@
       "value": "Ordinea canalelor"
     }
   ],
+  "web.admin.tv.collections.filter.grantedHelp": [
+    {
+      "type": 0,
+      "value": "Doar profilurile cu o permisiune directă văd filtrul. Celelalte profiluri pot viziona în continuare canalele la care au acces."
+    }
+  ],
+  "web.admin.tv.collections.filter.help": [
+    {
+      "type": 0,
+      "value": "Această setare controlează și rândul Acum la TV al colecției de pe ecranul Acasă. Nu modifică accesul la canale, pe care îl gestionați în Utilizatori și Grupuri de acces."
+    }
+  ],
+  "web.admin.tv.collections.filter.limited": [
+    {
+      "type": 0,
+      "value": "Filtrul ghidului doar pentru profilurile cu permisiune directă"
+    }
+  ],
+  "web.admin.tv.collections.filter.show": [
+    {
+      "type": 0,
+      "value": "Afișați în mod implicit"
+    }
+  ],
+  "web.admin.tv.collections.filter.showHelp": [
+    {
+      "type": 0,
+      "value": "Profilurile văd filtrul dacă pot viziona un canal din colecție. Profilurile pentru copii au nevoie întotdeauna de o permisiune directă."
+    }
+  ],
+  "web.admin.tv.collections.filter.shown": [
+    {
+      "type": 0,
+      "value": "Filtrul ghidului afișat în mod implicit"
+    }
+  ],
+  "web.admin.tv.collections.filter.title": [
+    {
+      "type": 0,
+      "value": "Filtrul ghidului"
+    }
+  ],
   "web.admin.tv.collections.granted.account": [
     {
       "type": 0,
@@ -112766,6 +112996,12 @@
       "value": "Previzualizare"
     }
   ],
+  "web.admin.tv.collections.profileHelp": [
+    {
+      "type": 0,
+      "value": "Aceste permisiuni apar și în Utilizatori, la permisiunile Live ale fiecărui profil. Profilurile pentru copii au nevoie de o permisiune directă. Limitele de clasificare de vârstă și restricțiile bibliotecilor se aplică în continuare."
+    }
+  ],
   "web.admin.tv.collections.profileLimit": [
     {
       "type": 0,
@@ -112778,6 +113014,34 @@
     {
       "type": 0,
       "value": ". Eliminați câteva profiluri înainte de a salva."
+    }
+  ],
+  "web.admin.tv.collections.profilePermissions": [
+    {
+      "type": 0,
+      "value": "Permisiunile profilurilor"
+    }
+  ],
+  "web.admin.tv.collections.reorder.drag": [
+    {
+      "type": 0,
+      "value": "Reordonați colecția "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderChanged": [
+    {
+      "type": 0,
+      "value": "Lista de colecții s-a modificat. Verificați cea mai recentă ordine și încercați din nou."
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderFailed": [
+    {
+      "type": 0,
+      "value": "Nu s-a putut salva ordinea colecțiilor."
     }
   ],
   "web.admin.tv.collections.saveDetails": [
@@ -120940,6 +121204,12 @@
     {
       "type": 0,
       "value": "S-ar opri primul"
+    }
+  ],
+  "web.admin.tv.warning.onAirKept": [
+    {
+      "type": 0,
+      "value": "Programul care rulează acum nu a fost înlocuit. Se redă până la final."
     }
   ],
   "web.admin.tv.warning.scheduleCapped": [
@@ -133286,6 +133556,291 @@
     {
       "type": 0,
       "value": "Nume de utilizator"
+    }
+  ],
+  "web.books.home.allSeries": [
+    {
+      "type": 0,
+      "value": "Toate seriile"
+    }
+  ],
+  "web.books.home.bookCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " carte"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " cărți"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " de cărți"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.bookDetails": [
+    {
+      "type": 0,
+      "value": "Detaliile cărții"
+    }
+  ],
+  "web.books.home.bookInSeries": [
+    {
+      "type": 0,
+      "value": "Cartea "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " din seria "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    }
+  ],
+  "web.books.home.continueListening": [
+    {
+      "type": 0,
+      "value": "Continuați să ascultați"
+    }
+  ],
+  "web.books.home.continueReading": [
+    {
+      "type": 0,
+      "value": "Continuați să citiți"
+    }
+  ],
+  "web.books.home.finished": [
+    {
+      "type": 0,
+      "value": "Terminate"
+    }
+  ],
+  "web.books.home.finishedCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " carte terminată"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " cărți terminate"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " de cărți terminate"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.finishedInYear": [
+    {
+      "type": 0,
+      "value": "Terminate în "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    }
+  ],
+  "web.books.home.missingCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nu există în bibliotecă"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nu există în bibliotecă"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " nu există în bibliotecă"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.missingNumbers": [
+    {
+      "type": 0,
+      "value": "Nu există în bibliotecă: "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    }
+  ],
+  "web.books.home.moreInProgress": [
+    {
+      "type": 0,
+      "value": "Alte titluri în curs"
+    }
+  ],
+  "web.books.home.next": [
+    {
+      "type": 0,
+      "value": "Urmează"
+    }
+  ],
+  "web.books.home.nextTitle": [
+    {
+      "type": 0,
+      "value": "Urmează: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.books.home.now": [
+    {
+      "type": 0,
+      "value": "Acum"
+    }
+  ],
+  "web.books.home.onWatchlist": [
+    {
+      "type": 0,
+      "value": "În lista de vizionare"
+    }
+  ],
+  "web.books.home.openAudiobook": [
+    {
+      "type": 0,
+      "value": "Ascultați cartea audio"
+    }
+  ],
+  "web.books.home.openEbook": [
+    {
+      "type": 0,
+      "value": "Deschideți cartea electronică"
+    }
+  ],
+  "web.books.home.recentlyAdded": [
+    {
+      "type": 0,
+      "value": "Adăugată recent"
+    }
+  ],
+  "web.books.home.showMore": [
+    {
+      "type": 0,
+      "value": "Afișați mai multe"
+    }
+  ],
+  "web.books.home.startListening": [
+    {
+      "type": 0,
+      "value": "Începeți să ascultați"
+    }
+  ],
+  "web.books.home.startReading": [
+    {
+      "type": 0,
+      "value": "Începeți să citiți"
+    }
+  ],
+  "web.books.home.startSeries": [
+    {
+      "type": 0,
+      "value": "Începeți o serie"
+    }
+  ],
+  "web.books.home.viewAll": [
+    {
+      "type": 0,
+      "value": "Afișați tot"
+    }
+  ],
+  "web.books.home.watchlist": [
+    {
+      "type": 0,
+      "value": "Lista de vizionare"
     }
   ],
   "web.calendar.allLibraries": [
@@ -178862,6 +179417,58 @@
       "value": ": "
     }
   ],
+  "web.profiles.librarySelect.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " bibliotecă indisponibilă"
+            }
+          ]
+        },
+        "few": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " biblioteci indisponibile"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " de biblioteci indisponibile"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.profiles.librarySelect.unavailableHelp": [
+    {
+      "type": 0,
+      "value": "Șterse sau ascunse"
+    }
+  ],
   "web.profiles.noLibraries": [
     {
       "type": 0,
@@ -187743,7 +188350,7 @@
   "web.settings.index.noMatchesHint": [
     {
       "type": 0,
-      "value": "Încercați numele unei categorii, al unei funcții sau al unei setări."
+      "value": "Încercați numele unei setări sau descrieți ce doriți să modificați."
     }
   ],
   "web.settings.interface.addLink": [
@@ -188316,6 +188923,16 @@
     {
       "type": 1,
       "value": "mode"
+    }
+  ],
+  "web.settings.library.summary.fallbackSubtitles": [
+    {
+      "type": 0,
+      "value": "Subtitrări de rezervă: "
+    },
+    {
+      "type": 1,
+      "value": "language"
     }
   ],
   "web.settings.library.summary.forcedSubtitles": [
