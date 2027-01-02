@@ -94,7 +94,7 @@ func TestPlaybackInfoHEVCSampleEntry(t *testing.T) {
 				t.Fatalf("TranscodingUrl = %q, want the remux-hvc1-v1 route = %t", url, hvc1Copy)
 			}
 			source := stored.MediaSources[0]
-			entry, filter := compatCopyVideoRecipe(source, tc.track.DVProfile)
+			entry, filter := compatCopyVideoRecipe(source, &models.MediaFile{VideoTracks: []models.VideoTrack{tc.track}})
 			if !compatHLSCopiesVideo(source) || entry != tc.wantEntry || filter != tc.wantFilter {
 				t.Fatalf("copies video = %t, sample entry %q, filter %q; want a copy with %q, %q",
 					compatHLSCopiesVideo(source), entry, filter, tc.wantEntry, tc.wantFilter)
