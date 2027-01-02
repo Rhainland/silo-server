@@ -30,11 +30,11 @@ func TestPlayedPagesSkipOnlyVisibleTitlesDB(t *testing.T) {
 	ctx := context.Background()
 	prefix := fmt.Sprintf("jf-played-%d-", suffix)
 
-	var userID, shownLib, hiddenLib int
+	var userID, shownLib, hiddenLib, showsLib int
 	if err := pool.QueryRow(ctx, `INSERT INTO users (username, email, password_hash, role) VALUES ($1, $2, '', 'user') RETURNING id`, prefix+"user", prefix+"user@example.test").Scan(&userID); err != nil {
 		t.Fatalf("seed user: %v", err)
 	}
-	for name, id := range map[string]*int{"shown": &shownLib, "hidden": &hiddenLib} {
+	for name, id := range map[string]*int{"shown": &shownLib, "hidden": &hiddenLib, "shows": &showsLib} {
 		if err := pool.QueryRow(ctx, `INSERT INTO media_folders (type, name, enabled) VALUES ('mixed', $1, TRUE) RETURNING id`, prefix+name).Scan(id); err != nil {
 			t.Fatalf("seed library: %v", err)
 		}
@@ -43,7 +43,7 @@ func TestPlayedPagesSkipOnlyVisibleTitlesDB(t *testing.T) {
 		ctx := context.Background()
 		_, _ = pool.Exec(ctx, `DELETE FROM users WHERE id = $1`, userID)
 		_, _ = pool.Exec(ctx, `DELETE FROM media_items WHERE content_id LIKE $1`, prefix+"%")
-		_, _ = pool.Exec(ctx, `DELETE FROM media_folders WHERE id = ANY($1)`, []int{shownLib, hiddenLib})
+		_, _ = pool.Exec(ctx, `DELETE FROM media_folders WHERE id = ANY($1)`, []int{shownLib, hiddenLib, showsLib})
 	})
 	stores := pgstore.NewPostgresProvider(pool)
 	store, err := stores.ForUser(ctx, userID)
@@ -104,12 +104,12 @@ func TestPlayedPagesSkipOnlyVisibleTitlesDB(t *testing.T) {
 	}
 
 	viewer := func(context.Context, int, string) catalog.AccessFilter {
-		return catalog.AccessFilter{AllowedLibraryIDs: []int{shownLib}, MaturityLimits: access.MaturityLimits{MaxContentRating: "PG-13", ExcludedTags: []string{"excluded"}}}
+		return catalog.AccessFilter{AllowedLibraryIDs: []int{shownLib, showsLib}, MaturityLimits: access.MaturityLimits{MaxContentRating: "PG-13", ExcludedTags: []string{"excluded"}}}
 	}
 	codec := NewResourceIDCodec()
 	browse := catalog.NewBrowseRepository(pool)
 	h := &ItemsHandler{
-		content:       &directContentService{browseRepo: browse, accessFilter: compatAccessFilterResolver(viewer)},
+		content:       &directContentService{browseRepo: browse, storeProvider: stores, accessFilter: compatAccessFilterResolver(viewer)},
 		userData:      &directUserDataService{storeProvider: stores},
 		storeProvider: stores,
 		codec:         codec,
@@ -182,17 +182,50 @@ func TestPlayedPagesSkipOnlyVisibleTitlesDB(t *testing.T) {
 		"&StartIndex=3":           len(both) + more - 3,
 		"&IncludeItemTypes=Movie": len(movies) + more,
 		"&SortBy=DatePlayed" + inLibrary(shownLib): len(both) + more,
-		"&HasThemeSong=true":                       24,
+		// A folder filter takes nothing from the list, which holds no folders.
+		"&IsFolder=false&SortBy=SortName&IncludeItemTypes=Movie,Episode" + inLibrary(shownLib): len(both) + more,
+		"&HasThemeSong=true": 24,
 	} {
 		if result := page(t, query); len(result.Items) != want {
 			t.Errorf("without Limit, %q: %d items, want %d", query, len(result.Items), want)
 		}
 	}
 
+	// A folder filter can leave Episode as the only type, and a library of
+	// series holds nothing else. Neither may turn the list into a page of the
+	// episode browse. IsFavorite=false does make it a catalog browse, which
+	// returns every movie of a library without episodes.
+	h.episodeRepo = episodes
+	series := prefix + "long-show"
+	title(series, "series", showsLib, 12)
+	if err := seasons.Upsert(ctx, &models.Season{ContentID: series + "-s1", SeriesID: series, SeasonNumber: 1, Title: "Season 1"}); err != nil {
+		t.Fatal(err)
+	}
+	for i := range more {
+		episode := fmt.Sprintf("%s-e%d", series, i+1)
+		if err := episodes.Upsert(ctx, &models.Episode{ContentID: episode, SeriesID: series, SeasonID: series + "-s1", SeasonNumber: 1, EpisodeNumber: i + 1, Title: episode}); err != nil {
+			t.Fatal(err)
+		}
+		jellyfin12Exec(t, pool, `INSERT INTO episode_libraries (episode_id, media_folder_id) VALUES ($1, $2)`, episode, showsLib)
+		watch(episode, true, late, late)
+	}
+	// Both browses read columns the played list doesn't.
+	jellyfin12Exec(t, pool, `UPDATE media_items SET overview = '', poster_path = '', backdrop_path = '', logo_path = '' WHERE content_id LIKE $1`, prefix+"%")
+	jellyfin12Exec(t, pool, `UPDATE episodes SET overview = '', still_path = '', runtime = 0 WHERE content_id LIKE $1`, prefix+"%")
+	for query, want := range map[string]int{
+		"&IncludeItemTypes=Movie,Episode" + inLibrary(showsLib):                  more,
+		"&IncludeItemTypes=Series,Episode" + inLibrary(showsLib):                 more,
+		"&IncludeItemTypes=Movie,Episode&IsFavorite=false" + inLibrary(shownLib): len(movies) + more,
+	} {
+		if result := page(t, "&IsFolder=false&SortBy=SortName"+query); len(result.Items) != want {
+			t.Errorf("folder filter without Limit, %q: %d items, want %d", query, len(result.Items), want)
+		}
+	}
+
 	// Even an unrestricted library listing must skip fileless titles kept
 	// solely so native playback history can identify them.
 	h.accessFilter = nil
-	jellyfin12Exec(t, pool, `DELETE FROM media_item_libraries WHERE media_folder_id=ANY($1)`, []int{shownLib, hiddenLib})
+	jellyfin12Exec(t, pool, `DELETE FROM media_item_libraries WHERE media_folder_id=ANY($1)`, []int{shownLib, hiddenLib, showsLib})
 	if result := page(t, "&Limit=5"); len(result.Items) != 0 || result.TotalRecordCount != 0 {
 		t.Fatalf("after removal: %d items, total %d, want an empty library listing", len(result.Items), result.TotalRecordCount)
 	}
