@@ -2570,10 +2570,10 @@ abandoned it) or `replaced` (a Jellyfin client switched play method or version, 
 the play continues under a new session with its own row). Every end records a row, including a
 stop, close or abort handled by a server that did not hold the session's live copy;
 that row takes the start time, client and device from the shared live row when one is
-left. The one exception is a Jellyfin session copy that never reported progress: it may
+left. Two cases record no row. A Jellyfin session copy that never reported progress may
 only have served media while another copy took the play's reports, so it leaves the row
-to that copy and records nothing. A start that fails or is canceled before it returns a
-plan is not a play and records nothing. A play whose media file left the catalog before the end
+to that copy. A start that fails, or that the client cancels before the server returns a
+playback plan, is not a play. A play whose media file left the catalog before the end
 was recorded still gets its row, without the item and duration only the file gave. When
 an attempt is finalized more than once (copies on several servers, a retried stop), the
 end that stopped the session's lifecycle first sets the reason, and `lifecycle_seq` is
