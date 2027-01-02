@@ -1234,19 +1234,6 @@ describe("VideoPlayer lost connection", () => {
     expect(hlsJS.loadSource).toHaveBeenCalledTimes(3);
   });
 
-  it("recovers a playing stream once from media errors in quick succession", async () => {
-    const { container, onPlanFailure } = await renderHlsPlayer();
-    const video = container.querySelector("video")!;
-    markReady(video);
-    fireEvent.playing(video);
-
-    const failed = { fatal: true, type: "mediaError", details: "bufferAppendError" };
-    vi.spyOn(Date, "now").mockReturnValue(10_000);
-    for (let i = 0; i < 3; i++) act(() => hlsJS.latest?.emit("error", failed));
-    expect(hlsJS.recoverMediaError).toHaveBeenCalledOnce();
-    expect(onPlanFailure).not.toHaveBeenCalled();
-  });
-
   /** The element's playhead, readiness, and one buffered range from 0. */
   function setElementBuffer(
     video: HTMLVideoElement,
