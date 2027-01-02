@@ -2,11 +2,13 @@ package playback
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -587,7 +589,7 @@ func TestVulkanQueueStartupFallback(t *testing.T) {
 						return fakeStartupSession(t, attempt, opts.OutputDir, false, false), nil
 					}
 					if attempts != 2 || attempt.HWDevice != "gpu-1" ||
-						!strings.Contains(toneMapScaleFilter(attempt), tonemap.VulkanFilter(tonemap.SourcePQ, 2160)) {
+						!strings.Contains(toneMapScaleFilter(attempt), tonemap.VulkanFilter("", tonemap.SourcePQ, 0)) {
 						t.Fatal("expected one ordinary retry on the selected device")
 					}
 					if err := os.Mkdir(opts.OutputDir, 0o700); err != nil {
@@ -647,5 +649,129 @@ func vulkanQueueStartupOpts(t *testing.T) TranscodeOpts {
 		TargetCodecVideo: transcodeCodecHEVC, TargetCodecAudio: "aac", TargetBitrateKbps: 20000,
 		ToneMapMode: tonemap.ModeHardware, ToneMapFilter: tonemap.HardwareFilterLibplacebo, ToneMapSourceKind: tonemap.SourcePQ,
 		ToneMapPolicy: tonemap.PolicyHardwareOnly, ToneMapRecipeVersion: TransformationHDRToSDRToneMapRecipeVersionV3,
+	}
+}
+
+func TestInitialStartSecondsWholeTitlePlannedCopy(t *testing.T) {
+	dir := t.TempDir()
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Pre-write a 10-segment (20s) keyframe plan record so StartTranscode adopts
+	// it without running ffprobe on a real media file.
+	durations := make([]float64, 10)
+	keys := make([]float64, 10)
+	firstKey := make([]int, 10)
+	for i := range 10 {
+		durations[i] = 2.0
+		keys[i] = float64(2 * i)
+		firstKey[i] = i
+	}
+	record, err := json.Marshal(map[string]any{
+		"planned":     true,
+		"input_start": 0.0,
+		"durations":   durations,
+		"keyframes":   keys,
+		"first_key":   firstKey,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(outDir, "keyframe-plan.json"), record, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	argsLog := filepath.Join(dir, "ffmpeg.args")
+	startedFlag := filepath.Join(dir, "ffmpeg.started")
+	fakeFFmpeg := filepath.Join(dir, "ffmpeg")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$*\" > " + strconv.Quote(argsLog) + "\ntouch " + strconv.Quote(startedFlag) + "\ncat >/dev/null\n"
+	if err := os.WriteFile(fakeFFmpeg, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	session, err := StartTranscode(t.Context(), TranscodeOpts{
+		SessionID:             "planned-mid-start",
+		FFmpegPath:            fakeFFmpeg,
+		InputPath:             "http://127.0.0.1:1/src/" + strings.Repeat("0", 32),
+		OutputDir:             outDir,
+		SourceVideoCodec:      "h264",
+		TargetCodecVideo:      "copy",
+		TargetCodecAudio:      "copy",
+		SegmentDuration:       2,
+		TotalDuration:         20,
+		KeyframePlaylist:      true,
+		StreamOriginSeconds:   0,
+		InitialStartSeconds:   10.5, // falls in segment 5 ([10.0, 12.0))
+		CopyFMP4RecipeVersion: CopyFMP4RecipeVersion,
+	})
+	if err != nil {
+		t.Fatalf("StartTranscode: %v", err)
+	}
+	defer func() { _ = session.Close() }()
+
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, err := os.Stat(startedFlag); err == nil {
+			break
+		}
+		<-time.After(10 * time.Millisecond)
+	}
+	if session.Opts().StartSegmentNumber != 5 {
+		t.Fatalf("initial StartSegmentNumber = %d, want 5", session.Opts().StartSegmentNumber)
+	}
+	recipe := session.RecipeOpts()
+	if recipe.StartSegmentNumber != 0 || recipe.SeekSeconds != 0 {
+		t.Fatalf("RecipeOpts() moved whole-title origin: start=%d seek=%.3f, want 0/0", recipe.StartSegmentNumber, recipe.SeekSeconds)
+	}
+	loggedArgs, err := os.ReadFile(argsLog)
+	if err != nil {
+		t.Fatalf("read ffmpeg args: %v", err)
+	}
+	if !strings.Contains(string(loggedArgs), "-ss ") {
+		t.Fatalf("expected direct -ss launch for InitialStartSeconds=10.5, got:\n%s", loggedArgs)
+	}
+}
+
+// waitSignal reports when a wait first selects on its context.
+type waitSignal struct {
+	context.Context //nolint:containedctx // it is a context, wrapped to observe Done
+	waiting         func()
+}
+
+func (c waitSignal) Done() <-chan struct{} {
+	c.waiting()
+	return c.Context.Done()
+}
+
+// A segment request waits for FFmpeg to rename the finished file into place,
+// with or without rename notifications, and ends with its own request.
+func TestWaitForOpenSegmentReturnsTheRenamedSegment(t *testing.T) {
+	session := &TranscodeSession{outputDir: t.TempDir(), running: true}
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := session.WaitForOpenSegmentContext(canceled, "seg_00001.ts", time.Minute); !errors.Is(err, context.Canceled) {
+		t.Fatalf("wait after its request ended = %v, want context.Canceled", err)
+	}
+
+	waiting, waited := make(chan struct{}), make(chan error, 1)
+	ctx := waitSignal{t.Context(), sync.OnceFunc(func() { close(waiting) })}
+	go func() {
+		lease, err := session.WaitForOpenSegmentContext(ctx, "seg_00001.ts", 10*time.Second)
+		if err == nil {
+			err = lease.Close()
+		}
+		waited <- err
+	}()
+	<-waiting // the first look found no segment
+	unfinished := filepath.Join(session.outputDir, "seg_00001.ts.tmp")
+	if err := os.WriteFile(unfinished, []byte("segment"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(unfinished, filepath.Join(session.outputDir, "seg_00001.ts")); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-waited; err != nil {
+		t.Fatalf("wait for the renamed segment: %v", err)
 	}
 }

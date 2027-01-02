@@ -19,6 +19,7 @@ import (
 	apimw "github.com/Silo-Server/silo-server/internal/api/middleware"
 	"github.com/Silo-Server/silo-server/internal/auth"
 	"github.com/Silo-Server/silo-server/internal/config"
+	"github.com/Silo-Server/silo-server/internal/ctxerr"
 	evt "github.com/Silo-Server/silo-server/internal/events"
 	"github.com/Silo-Server/silo-server/internal/httpstream"
 	"github.com/Silo-Server/silo-server/internal/models"
@@ -260,6 +261,7 @@ func (h *StreamHandler) HandleStream(w http.ResponseWriter, r *http.Request) {
 		if err := playback.ServeRemuxWithOptions(w, r, file.FilePath, "mp4", seekSeconds, session.TranscodeAudio, session.AudioTrackIndex, file.PrimaryDVProfile(), playback.RemuxServeOptions{
 			DVMode:                    session.RemuxDVMode,
 			FFmpegPath:                h.ffmpegPath(),
+			SourceContainer:           file.Container,
 			DropResumeLeadingPictures: session.RemuxResumeLeadingPictureDrop,
 			StreamOriginSeconds:       playback.RemuxStreamOrigin(r.URL.Query()),
 			ContentType:               playback.RemuxContentType(file.IsAudioOnly()),
@@ -789,7 +791,7 @@ func (h *StreamHandler) syncSessionsNow(ctx context.Context, reason string) {
 		return
 	}
 	if err := h.SessionSyncer.SyncNow(ctx); err != nil {
-		slog.ErrorContext(ctx, "failed to sync sessions", "component", "api", "reason", reason, "error", err)
+		slog.Log(ctx, ctxerr.LogLevel(ctx, err, slog.LevelError), "failed to sync sessions", "component", "api", "reason", reason, "error", err)
 	}
 }
 
@@ -834,6 +836,7 @@ func (h *StreamHandler) abortPlaybackSession(ctx context.Context, session *playb
 	if err != nil {
 		return
 	}
+	evictLiveSessionFile(h.sessionMgr, session.ID)
 	// The play ends even if its client hangs up: a teardown without a recorded
 	// end would leave other servers an attempt whose transcode is gone.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pausedTimeoutTeardownTimeout)
