@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
@@ -94,13 +95,15 @@ func routePreparationErrorV3(err *transportErrorV3) *transportErrorV3 {
 	return &marked
 }
 
-// discardRefusedStartSessionV3 tears down a session that never played, such as
-// one whose surround conversion failed to start or whose plan was not saved. It
-// ends the session's authority as the start's ordinary abort does, without the
-// user-stop steps that can fail before the session stops, but writes no watch
-// history and sends no scrobble.
+// discardRefusedStartSessionV3 tears down a start that failed before it played,
+// such as one whose transport did not start or whose plan was not saved. It
+// skips the user-stop steps that can fail before the session stops, writes no
+// watch history and sends no scrobble. A session that is already gone needs
+// nothing.
 func (h *PlaybackHandler) discardRefusedStartSessionV3(ctx context.Context, sessionID string) {
-	if err := h.dropLiveSession(ctx, sessionID, false); err != nil {
+	if err := h.dropLiveSession(ctx, sessionID, false); errors.Is(err, playback.ErrSessionNotFound) {
+		return
+	} else if err != nil {
 		slog.ErrorContext(ctx, "failed to discard a start that never played", logComponentKey, playbackLogValueV3, "session", sessionID, "error", err)
 		return
 	}

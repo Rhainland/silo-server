@@ -2572,7 +2572,7 @@ stop, close or abort handled by a server that did not hold the session's live co
 that row takes the start time, client and device from the shared live row when one is
 left. Two cases record no row. A Jellyfin session copy that never reported progress may
 only have served media while another copy took the play's reports, so it leaves the row
-to that copy. A start that fails, or that the client cancels before the server returns a
+to that copy. A start that fails, or that the client cancels before the server saves its
 playback plan, is not a play. A play whose media file left the catalog before the end
 was recorded still gets its row, without the item and duration only the file gave. When
 an attempt is finalized more than once (copies on several servers, a retried stop), the
