@@ -332,16 +332,18 @@ func (b *parsedAudiobook) populateFromTags(tags map[string]string) {
 			b.SeriesPosition = groupPosition
 		}
 	}
-	// Libation and tone write the position to "part". Its name says less than
-	// the tags above, so it comes last and only with a number in it: other text
-	// must not keep the folder's position from being used.
-	if b.SeriesPosition == "" && parseSeriesIndex(tags["part"]) != nil {
-		b.SeriesPosition = strings.TrimSpace(tags["part"])
-	}
 	if b.Series == "" {
 		b.Series = albumArtistGroupingSeries(tags, b.Authors)
 	}
 	b.Title = audiobookTagTitle(tags["title"], tags["album"], b.Series, b.SeriesPosition)
+	// Libation and tone write the position to "part". Its name says less than
+	// the tags above, so it comes last and only with a number in it: other text
+	// must not keep the folder's position from being used. It is read after the
+	// title, which it must not shorten: Libation writes the title "Saga 2" with
+	// the album "Saga 2: A Novel", and "A Novel" names no book.
+	if b.SeriesPosition == "" && parseSeriesIndex(tags["part"]) != nil {
+		b.SeriesPosition = strings.TrimSpace(tags["part"])
+	}
 	b.ASIN = firstNonEmpty(tags["asin"], tags["audible_asin"], tags["com.audible.asin"])
 	for _, key := range []string{"isbn", "isbn13", "isbn-13", "isbn_13", "isbn10", "isbn-10", "isbn_10"} {
 		if b.ISBN = normalizeEbookISBN(tags[key]); b.ISBN != "" {

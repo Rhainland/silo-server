@@ -146,6 +146,16 @@ func TestAudiobookSeriesPositionFromPartTag(t *testing.T) {
 	}
 }
 
+// Libation titles a numbered book "Saga 2" and adds the subtitle in the album.
+// The position in "part" must not cut that title down to the subtitle.
+func TestAudiobookPartTagKeepsTitle(t *testing.T) {
+	var book parsedAudiobook
+	book.populateFromTags(map[string]string{"title": "Saga 2", "album": "Saga 2: A Novel", "series": "Saga", "part": "2"})
+	if book.Title != "Saga 2: A Novel" || book.SeriesPosition != "2" {
+		t.Errorf("Title, SeriesPosition = %q, %q, want %q, %q", book.Title, book.SeriesPosition, "Saga 2: A Novel", "2")
+	}
+}
+
 // A "part" tag that counts a book's files is not its place in the series; one
 // that every file repeats is.
 func TestAudiobookPartTagAcrossFiles(t *testing.T) {
