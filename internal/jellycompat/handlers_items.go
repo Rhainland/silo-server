@@ -251,6 +251,8 @@ func (h *ItemsHandler) HandleItems(w http.ResponseWriter, r *http.Request) {
 	// alone must not turn a played list into a page of the episode browse.
 	sortsPlayed := h.browsesPlayedListByCatalog(query)
 	if query.isNotFolder {
+		// IsFavorite=false, applied below, makes a played list a catalog browse.
+		query.excludesFavorites = asksToExcludeFavorites(r) && query.canExcludeFavorites()
 		query.excludeFolders()
 		// Ask a library only for what it holds, unless Ids name the titles.
 		// Looking for movies in a library that has none reads every movie in
