@@ -3454,7 +3454,6 @@ func (s *MetadataService) mergeAndPersist(
 	// ID before the rest of the write. A later failure reports that ID with
 	// its error, so the caller doesn't act on a row that no longer exists.
 	defer func() {
-		recordContentMove(ctx, req.ContentID, contentID)
 		if err != nil && result == nil && req.ContentID != "" && contentID != req.ContentID {
 			result = &ProcessResult{ContentID: contentID}
 		}
@@ -3544,6 +3543,7 @@ func (s *MetadataService) mergeAndPersist(
 		}
 		if reboundTo != "" {
 			mergedIntoExisting = true
+			recordContentMove(ctx, contentID, reboundTo)
 			contentID = reboundTo
 			if err := fence.enter(ctx, contentID); err != nil {
 				return nil, err
@@ -3576,6 +3576,7 @@ func (s *MetadataService) mergeAndPersist(
 			return nil, fmt.Errorf("canonicalize local content id: %w", err)
 		}
 		if canonical != contentID {
+			recordContentMove(ctx, contentID, canonical)
 			contentID = canonical
 			if err := fence.enter(ctx, contentID); err != nil {
 				return nil, err
@@ -3613,6 +3614,7 @@ func (s *MetadataService) mergeAndPersist(
 			return nil, fmt.Errorf("reanchor provider content id: %w", err)
 		}
 		if reanchored != contentID {
+			recordContentMove(ctx, contentID, reanchored)
 			contentID = reanchored
 			if err := fence.enter(ctx, contentID); err != nil {
 				return nil, err
@@ -4052,6 +4054,7 @@ func (s *MetadataService) mergeAndPersist(
 		// Conflict recovery can merge the item onto another row before the
 		// write fails; the deferred result reports that row.
 		if persistedContentID != "" {
+			recordContentMove(ctx, contentID, persistedContentID)
 			contentID = persistedContentID
 		}
 		return nil, err
@@ -4071,6 +4074,7 @@ func (s *MetadataService) mergeAndPersist(
 		}
 		ctx = withEpisodeStructure(ctx, structure)
 	}
+	recordContentMove(ctx, contentID, persistedContentID)
 	contentID = persistedContentID
 	item.ContentID = contentID
 	unlockProviderDedup()

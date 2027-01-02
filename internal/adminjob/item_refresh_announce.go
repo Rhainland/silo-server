@@ -10,13 +10,13 @@ import (
 	"github.com/Silo-Server/silo-server/internal/scanner"
 )
 
-// movedContentIDs returns the given items that moved, each followed by the ID
-// it lives under now.
+// movedContentIDs returns the given items that moved, each followed by every ID
+// it moved to.
 func movedContentIDs(moves *metadata.ContentMoves, contentIDs ...string) []string {
 	var moved []string
 	for _, contentID := range contentIDs {
-		if current := moves.Current(contentID); current != contentID {
-			moved = append(moved, contentID, current)
+		if ids := moves.IDs(contentID); len(ids) > 1 {
+			moved = append(moved, ids...)
 		}
 	}
 	return moved
@@ -25,7 +25,7 @@ func movedContentIDs(moves *metadata.ContentMoves, contentIDs ...string) []strin
 // announceItemChanged drops the cached home rails that list the item and tells
 // open clients about it. A rail can list only the item this one was merged
 // into, so moved names a moved item (or the moved series of a season or
-// episode) under both IDs.
+// episode) under all its IDs.
 func (e *ItemRefreshExecutor) announceItemChanged(ctx context.Context, req ItemRefreshRequest, refreshContentID string, moved []string, scanResult *scanner.ScanResult, matched int) {
 	// scan_complete only rotates Recently Added. Every other cached home rail
 	// that lists the item would keep its pre-refresh values, for example the

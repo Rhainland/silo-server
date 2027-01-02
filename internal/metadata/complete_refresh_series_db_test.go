@@ -589,9 +589,13 @@ func TestItemRefreshAnnouncesMergeDestinationDB(t *testing.T) {
 	nonce := time.Now().UnixNano() % 100_000_000
 	for i, tc := range []struct {
 		name, overview string
-		wantErr        bool
+		// renamed gives the series that is left an ID from before its TVDB ID
+		// was known, so the refresh renames it after the merge.
+		renamed bool
+		wantErr bool
 	}{
 		{name: "refresh succeeds"},
+		{name: "refresh renames the destination", renamed: true},
 		// Postgres refuses a NUL, so the item write fails after the merge.
 		{name: "refresh fails after the merge", overview: "\x00", wantErr: true},
 	} {
@@ -605,6 +609,13 @@ func TestItemRefreshAnnouncesMergeDestinationDB(t *testing.T) {
 				_, _ = h.pool.Exec(context.Background(), `DELETE FROM media_items WHERE content_id = $1`, destination)
 			})
 			h.matchEpisode(t, show.tvdb, 1)
+			mergedInto := destination
+			if tc.renamed {
+				mergedInto = "series-imdb-tt" + show.tvdb
+				if _, err := h.pool.Exec(ctx, `UPDATE media_items SET content_id = $2 WHERE content_id = $1`, destination, mergedInto); err != nil {
+					t.Fatal(err)
+				}
+			}
 			show.title = "Unrelated"
 			folderID, _, file := h.matchEpisode(t, show.tvdb, 7)
 			source := h.links(t, folderID)[file][0]
@@ -623,7 +634,7 @@ func TestItemRefreshAnnouncesMergeDestinationDB(t *testing.T) {
 			if got := h.links(t, folderID)[file][0]; got != destination {
 				t.Fatalf("file linked to %q after the refresh, want %q", got, destination)
 			}
-			h.wantAnnounced(t, source, destination)
+			h.wantAnnounced(t, slices.Compact([]string{source, mergedInto, destination})...)
 		})
 	}
 }
