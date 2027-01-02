@@ -58,11 +58,13 @@ func requireVideoTag(value string) map[string]any {
 
 // Apple players require VideoCodecTag hvc1|dvh1 for HEVC. An ordinary HEVC
 // copy is offered to them and written as hvc1 (#7119). Other clients keep the
-// entry they had, because FFmpeg drops in-band parameter sets under hvc1.
+// hev1 stream they had.
 func TestPlaybackInfoHEVCSampleEntry(t *testing.T) {
 	const apple = "hvc1|dvh1"
 	profile7, profile8 := dvStripProfile8Track(), dvStripProfile8Track()
 	profile7.DVProfile, profile7.DVBLCompatID, profile7.VideoRangeType = 7, 6, "DOVIWithEL"
+	unknownDV := ordinaryHEVCTrack()
+	unknownDV.VideoRange, unknownDV.VideoRangeType = "HDR", "DOVI"
 	for _, tc := range []struct {
 		name       string
 		track      models.VideoTrack
@@ -78,6 +80,7 @@ func TestPlaybackInfoHEVCSampleEntry(t *testing.T) {
 		{name: "no tag condition", track: ordinaryHEVCTrack(), container: "mp4", audioCodec: "eac3", wantRoute: true},
 		{name: "another tag required", track: ordinaryHEVCTrack(), container: "mp4", audioCodec: "eac3", conditions: []map[string]any{requireVideoTag("dvh1")}},
 		{name: "hvc1 required in MPEG-TS", track: ordinaryHEVCTrack(), container: "ts", audioCodec: "eac3", conditions: []map[string]any{requireVideoTag(apple)}},
+		{name: "Dolby Vision without a known profile", track: unknownDV, container: "mp4", audioCodec: "eac3", conditions: []map[string]any{requireVideoTag(apple)}},
 		{name: "Dolby Vision 8 keeps dvh1", track: profile8, container: "mp4", audioCodec: "eac3", conditions: []map[string]any{requireVideoTag(apple)}, wantRoute: true, wantEntry: "dvh1"},
 		{name: "Dolby Vision 7 is stripped", track: profile7, container: "mp4", audioCodec: "eac3", conditions: []map[string]any{requireVideoTag(apple)}, wantRoute: true, wantEntry: "hvc1", wantFilter: playback.DV7ToHDR10BitstreamFilter},
 	} {

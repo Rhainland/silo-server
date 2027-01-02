@@ -3254,7 +3254,9 @@ func compatOrdinaryHEVC(version catalog.FileVersion) bool {
 	video := compatPrimaryVideoTrack(version)
 	switch strings.ToLower(strings.TrimSpace(cmp.Or(video.Codec, version.CodecVideo))) {
 	case compatVideoCodecHEVC, compatVideoCodecH265:
-		return compatDolbyVisionProfile(video) == 0
+		// Older scans can hold a Dolby Vision range type without its profile.
+		return compatDolbyVisionProfile(video) == 0 &&
+			!strings.HasPrefix(compatVideoRangeType(video, version.HDR), compatRangeDOVI)
 	default:
 		return false
 	}

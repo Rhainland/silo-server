@@ -376,11 +376,11 @@ const compatContainerTS = "ts"
 // players can play the audio of an fMP4 copy silently (JellyRock issue #573),
 // and Roku clients list their MPEG-TS transcoding profile first, as Jellyfin
 // would use it. The copy was negotiated for fMP4, so the profile's MPEG-TS
-// rules must accept the same video and audio. The Dolby Vision strip keeps
-// fMP4, which its hvc1 output needs.
+// rules must accept the same video and audio. The Dolby Vision strip and a
+// copy the client takes only as hvc1 keep fMP4, which that entry needs.
 func compatRokuMPEGTS(userAgent string, profile DeviceProfile, source PlaybackMediaSource) bool {
 	if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(userAgent)), "roku/") ||
-		!compatHLSCopiesVideo(source) || source.DVStripToHDR10 {
+		!compatHLSCopiesVideo(source) || source.DVStripToHDR10 || source.HLSRemuxHVC1 {
 		return false
 	}
 	if source.TranscodeAudio {
