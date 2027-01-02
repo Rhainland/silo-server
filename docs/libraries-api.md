@@ -9,6 +9,19 @@ saves the folder and its providers together before it starts monitoring or
 queues the first scan. If a provider entry fails to save, creation fails and
 the path stays available. Omitting `providers` uses the library type's defaults.
 
+`createLibrary` also accepts `enabled` (omitted means `true`) and
+`auto_translate_metadata` (omitted means `false`). A library created with
+`enabled: false` is not scanned. While a library is off, `updateLibrary` queues
+no scan for changed folders; turning it on queues one, also when no folder
+changed. Queueing is best effort: if it fails, the update still succeeds and the
+next scheduled or manual scan covers the library. A client that omits both
+fields gets what it got before. A server that predates them rejects them as
+unknown members, so check `create_with_enabled` in `getLibraryCapabilities` first.
+
+Every entry of `paths` must be an absolute path; `createLibrary` and `updateLibrary`
+answer a relative one with a validation problem at `body.paths`. `updateLibrary` still
+accepts a relative path the library already has.
+
 `GET /api/v2/libraries/roots`, `GET /api/v2/libraries/skipped-roots`,
 `GET /api/v2/libraries/stale-ids`, `GET /api/v2/libraries/unmatched-items`, and
 `GET /api/v2/libraries/unlinked-episode-files` return
@@ -146,14 +159,14 @@ the setting and the series operations.
 
 ## Dialogue processing
 
-The library resource carries `dialogue_processing_enabled`, the library's Watch
-Companion opt-in: when it is on, the library's subtitle dialogue may be sent to the
+The library resource carries `dialogue_processing_enabled`, the library's
+Understory opt-in: when it is on, the library's subtitle dialogue may be sent to the
 server's AI provider to write recaps and answer viewers' questions. It appears on every
 library read; a server that predates it omits it, which a client reads as `false`. It is optional
 on `createLibrary` (omitted means `false`), and is an optional, non-nullable member
 of the `updateLibrary` body (omitted leaves it unchanged). Existing libraries have it
 off. Turning it off needs no AI provider. It takes effect only while the server's
-`watch_companion.enabled` setting is on and an AI provider is set.
+`understory.enabled` setting is on and an AI provider is set.
 
 A restore keeps the setting off on a library where it is off here, and a restore
 with no live server turns it off on every restored library.
@@ -189,6 +202,20 @@ is ignored. `state` is the first that applies:
 | `monitoring_off` | The library's `realtime_monitoring` switch is off. |
 | `not_reporting` | No node has a fresh report; no node can see the library's folders. |
 | node report | The best state any node reported: `monitoring`, then `starting`, `limit_reached`, `root_unavailable`, `unsupported_filesystem`, `unsupported_platform`, `error`. |
+
+`GET /api/v2/libraries/realtime-monitoring/check`
+(`checkRealtimeMonitoringFolder`, administrators only) checks one folder
+before a library uses it. `path` is an absolute folder path. The body's `state`
+is what monitoring the folder would report, one of the node-report states above
+except `starting`; `monitoring` means the kernel accepted a watch on the
+folder. Folders below it are not visited, so a watch limit they exceed shows
+only in the library's own status. `filesystem` names a filesystem monitoring
+treats specially (such as `NFS` or `FUSE`), and `outside_changes_missed` is set
+when it can hide changes made outside the mount. With `wait_seconds` (0 to 25),
+the response is held until something changes directly in the folder, then
+answers with `changed: true`; only that proves changes reach the server. The
+check runs on the server that answers. It answers `503` while eight checks run.
+Detect it with `realtime_monitoring_check` in the capabilities below.
 
 `GET /api/v2/libraries/capabilities` (`getLibraryCapabilities`, administrators
 only) is the feature-detection document for these library features; it answers

@@ -49,7 +49,7 @@ var serverSpecificSettings = append(strings.Fields(`
 	download.artifact_dir
 	ai.providers ai.chatgpt. ai.text_provider_id ai.speech_provider_id
 	ai.auth_mode ai.chat_model ai.reasoning_effort subtitle_ai.chat_model
-	watch_companion.chat_model watch_companion.reasoning_effort watch_companion.service_tier
+	understory.chat_model understory.reasoning_effort understory.service_tier
 	notifications.push_relay_ notifications.web_push.vapid_keypair
 	jellyfin_compat.public_url jellyfin_compat.web_install_dir
 	recommendations.embedding_provider_id recommendations.embedding_lock recommendations.policy_marked_generation
@@ -61,7 +61,7 @@ var serverSpecificSettings = append(strings.Fields(`
 // them.
 var restoredSettings = append(strings.Fields(`
 	server.lan_discovery server.log_level server.log_quiet
-	branding. theme. overlays. defaults. ui.admin_theme_vars
+	branding. overlays. defaults.
 	opslog. policy. auth. password_reset. media_servers.
 	access. catalog. metadata. scanner. matcher. subtitles.
 	playback. markers. allow_4k_transcode enable_transcode_throttle transcode_throttle_seconds

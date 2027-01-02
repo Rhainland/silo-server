@@ -289,9 +289,9 @@ type MetadataAIConfig struct {
 	OnView string
 }
 
-// WatchCompanionConfig holds the Watch Companion's server switch.
-type WatchCompanionConfig struct {
-	// Enabled offers the Watch Companion to viewers. Sending subtitle text to
+// UnderstoryConfig holds Understory's server switch.
+type UnderstoryConfig struct {
+	// Enabled offers Understory to viewers. Sending subtitle text to
 	// the AI provider also needs the library's own opt-in.
 	Enabled bool
 }
@@ -393,7 +393,7 @@ type Config struct {
 	AI                   AIConfig
 	SubtitleAI           SubtitleAIConfig
 	MetadataAI           MetadataAIConfig
-	WatchCompanion       WatchCompanionConfig
+	Understory           UnderstoryConfig
 	Download             DownloadConfig
 	Policy               PolicyConfig
 	ClientIP             ClientIPConfig
@@ -446,8 +446,7 @@ func EffectiveDownloadArtifactDir(artifactDir, transcodeDir string) string {
 	}
 	// Clean first: with a trailing slash, filepath.Dir("/srv/transcode/") is
 	// "/srv/transcode", which would nest the artifact root INSIDE the transcode
-	// dir — where the orphaned-transcode sweep deletes non-active
-	// subdirectories, i.e. it would delete prepared downloads.
+	// dir instead of beside it.
 	return filepath.Join(filepath.Dir(filepath.Clean(transcodeDir)), "silo-download-artifacts")
 }
 

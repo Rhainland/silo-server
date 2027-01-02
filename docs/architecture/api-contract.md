@@ -893,7 +893,9 @@ are part of the foundation contract.
 
 Its one per-request member is `request_origin`: the origin the request reached, serialized and
 derived exactly like the OAuth `iss` (`clientip.RequestOrigin`) — the transport scheme and `Host`,
-replaced by `X-Forwarded-Proto` and `X-Forwarded-Host` only from a configured trusted proxy. A
+replaced by `X-Forwarded-Proto` only from a configured trusted proxy or a network access
+provider with a valid ingress token, and by `X-Forwarded-Host` only from a configured trusted
+proxy. A
 client that must not send credentials to an origin it did not configure (the Roku client follows
 redirects silently and re-sends a request body on 307) compares it with its configured origin
 before signing in. Because of that member the response is `Cache-Control: private, no-cache`, so a
@@ -1497,7 +1499,7 @@ service layer as its v1 handler, which stayed byte-identical while v1 was served
 
 | Operation | v2 | v1 (retired) | Proves |
 | --- | --- | --- | --- |
-| `getSetupStatus` | `GET /api/v2/system/setup` | `GET /api/v1/auth/setup` | `public` discovery; v2 adds `wizard_completed` (the `setup.completed` marker the web wizard writes on its last screen, so the client refuses to reopen `/setup`) |
+| `getSetupStatus` | `GET /api/v2/system/setup` | `GET /api/v1/auth/setup` | `public` discovery; v2 adds `wizard_completed` (the `setup.completed` marker web setup writes with its last choices) |
 | `getCurrentUser` | `GET /api/v2/account/me` | `GET /api/v1/auth/me` | `authenticated`, no profile |
 | `listProgress` | `GET /api/v2/progress` | `GET /api/v1/progress/` | `profile_scoped` read with query parameters and cursor pagination |
 | `updateProfile` | `PATCH /api/v2/profiles/{id}` | `PUT /api/v1/profiles/{id}` | `profile_scoped` JSON mutation with a path parameter |
@@ -2179,7 +2181,8 @@ The bundled web client reads discovery and creates media requests through v2.
 creation time and unique request ID descending. Its signed cursor binds the account,
 profile, filters and ordering; deleting an emitted request or inserting a newer one
 does not shift continuation. Request lists belong to the account; profile gates still
-apply to every call. Provider discovery retains the provider's page numbers.
+apply to every call. Provider discovery retains the provider's page numbers. A person's
+titles outside the library (`listPersonMissingTitles`) page by a signed cursor instead.
 
 `POST /api/v2/requests` is non-retryable after an uncertain response. The database
 prevents concurrent active requests for the same media, but terminal requests no

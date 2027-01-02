@@ -43,16 +43,17 @@ const (
 	playbackSegmentRetentionSettingKey = "playback.segment_retention_seconds"
 )
 
-// WatchCompanionEnabledSettingKey is the server switch of the Watch Companion.
-const WatchCompanionEnabledSettingKey = "watch_companion.enabled"
+// UnderstoryEnabledSettingKey is the server switch of Understory: the
+// Watch Companion in the player and Catch me up on title pages.
+const UnderstoryEnabledSettingKey = "understory.enabled"
 
-// The Watch Companion's own text model, asked at the shared text provider. An
+// Understory's own text model, asked at the shared text provider. An
 // empty model uses the shared model with its effort and tier, and leaves the
-// companion's effort and tier unread.
+// Understory effort and tier unread.
 const (
-	WatchCompanionChatModelSettingKey       = "watch_companion.chat_model"
-	WatchCompanionReasoningEffortSettingKey = "watch_companion.reasoning_effort"
-	WatchCompanionServiceTierSettingKey     = "watch_companion.service_tier"
+	UnderstoryChatModelSettingKey       = "understory.chat_model"
+	UnderstoryReasoningEffortSettingKey = "understory.reasoning_effort"
+	UnderstoryServiceTierSettingKey     = "understory.service_tier"
 )
 
 // ChapterThumbnailSoftwareToneMapSettingKey lets chapter thumbnail extraction
@@ -502,7 +503,6 @@ var adminSettingDefaults = map[string]string{
 	"branding.server_name":                 "Silo",
 	"branding.login_subtitle":              "Sign in with an existing account.",
 	"clientip.trusted_proxies":             "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, ::1/128",
-	"theme.catalog_url":                    DefaultThemeCatalogURL,
 
 	DirectConnectionsAnnouncedEndpointsSettingKey: "",
 
@@ -526,7 +526,6 @@ var adminSettingDefaults = map[string]string{
 	"s3.public_token_ttl":        "10800",
 	"s3.private_path_style":      "true",
 	"s3.metadata_presign_expiry": "4h",
-	"s3.user_db_path_style":      "true",
 	"userdb.backend":             "postgres",
 	"userdb.pool_max_open":       "500",
 	"userdb.idle_timeout":        "12h",
@@ -620,29 +619,29 @@ var adminSettingDefaults = map[string]string{
 	"recommendations.taste_decay_half_life_days": "180",
 	"recommendations.diversity_lambda":           "0.7",
 
-	"ai.auth_mode":                          "api_key",
-	"ai.reasoning_effort":                   "",
-	AIServiceTierSettingKey:                 "",
-	"ai.chat_model":                         "gpt-6-luna",
-	"ai.asr_model":                          "whisper-1",
-	"ai.max_concurrent_jobs":                "2",
-	"subtitle_ai.enabled":                   "false",
-	"subtitle_ai.transcribe_enabled":        "false",
-	"subtitle_ai.batch_size":                "40",
-	"subtitle_ai.context_neighbors":         "2",
-	"subtitle_ai.asr_chunk_seconds":         "600",
-	"subtitle_ai.live_asr_chunk_seconds":    "30",
-	"subtitle_ai.transcribe_quota_jobs":     "0",
-	"subtitle_ai.transcribe_quota_period":   "day",
-	"subtitles.auto_sync":                   "true",
-	"subtitles.sync_execution":              "prefer_transcode_nodes",
-	"subtitles.sync_node_capacity":          "1",
-	"metadata_ai.enabled":                   "false",
-	"metadata_ai.on_view":                   "off",
-	WatchCompanionEnabledSettingKey:         "false",
-	WatchCompanionChatModelSettingKey:       "",
-	WatchCompanionReasoningEffortSettingKey: "",
-	WatchCompanionServiceTierSettingKey:     "",
+	"ai.auth_mode":                        "api_key",
+	"ai.reasoning_effort":                 "",
+	AIServiceTierSettingKey:               "",
+	"ai.chat_model":                       "gpt-6-luna",
+	"ai.asr_model":                        "whisper-1",
+	"ai.max_concurrent_jobs":              "2",
+	"subtitle_ai.enabled":                 "false",
+	"subtitle_ai.transcribe_enabled":      "false",
+	"subtitle_ai.batch_size":              "40",
+	"subtitle_ai.context_neighbors":       "2",
+	"subtitle_ai.asr_chunk_seconds":       "600",
+	"subtitle_ai.live_asr_chunk_seconds":  "30",
+	"subtitle_ai.transcribe_quota_jobs":   "0",
+	"subtitle_ai.transcribe_quota_period": "day",
+	"subtitles.auto_sync":                 "true",
+	"subtitles.sync_execution":            "prefer_transcode_nodes",
+	"subtitles.sync_node_capacity":        "1",
+	"metadata_ai.enabled":                 "false",
+	"metadata_ai.on_view":                 "off",
+	UnderstoryEnabledSettingKey:           "false",
+	UnderstoryChatModelSettingKey:         "",
+	UnderstoryReasoningEffortSettingKey:   "",
+	UnderstoryServiceTierSettingKey:       "",
 
 	"download.enabled":                       "false",
 	"download.server_bandwidth_mbps":         "0",
@@ -899,7 +898,7 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 		PlaybackTranscodeSoftwareToneMapSettingKey, CatalogScopeVersionsToLibrarySettingKey, CatalogShowUnavailableEpisodesSettingKey,
 		Allow4KTranscodeSettingKey, playback.TranscodeThrottleEnabledSettingKey, "audiobookshelf_compat.enabled",
 		"jellyfin_compat.enabled", "jellyfin_compat.web_enabled", JellyfinCompatAddressStreamGrantSettingKey, "recommendations.enabled",
-		"subtitle_ai.enabled", "subtitle_ai.transcribe_enabled", "metadata_ai.enabled", WatchCompanionEnabledSettingKey, "subtitles.auto_sync",
+		"subtitle_ai.enabled", "subtitle_ai.transcribe_enabled", "metadata_ai.enabled", UnderstoryEnabledSettingKey, "subtitles.auto_sync",
 		"download.enabled", "download.transcode_enabled", DownloadLocalTranscodeFallbackSettingKey,
 		"email.enabled", "signup.enabled", "password_reset.self_service_enabled", SetupCompletedSettingKey,
 		"scanner.empty_trash_after_scan", "scanner.realtime_monitoring", "matcher.enable_tv_series_root_queue",
@@ -913,7 +912,7 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 		"notifications.server_channels.mention_requesters", "notifications.web_push_enabled",
 		"notifications.apple_push_delivery_enabled", "notifications.android_push_delivery_enabled",
 		"catalog.search.meilisearch.semantic_enabled", "catalog.search.meilisearch.binary_quantized",
-		"s3.public_path_style", "s3.private_path_style", "s3.user_db_path_style",
+		"s3.public_path_style", "s3.private_path_style",
 		AuthLocalPasswordLoginSettingKey, AuthAppKeySignInSettingKey, AuthEmailAutoMatchSettingKey, AuthUserAPIKeysSettingKey, ServerLANDiscoverySettingKey,
 		AuthPasswordRequireUppercaseSettingKey, AuthPasswordRequireSpecialSettingKey,
 		BackupEnabledSettingKey, BackupBeforeUpgradeSettingKey, BackupIncludeIntroFingerprintsSettingKey, BackupIncludeSubtitlesSettingKey,
@@ -1142,9 +1141,9 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 		return "", fmt.Errorf("%s must be a two-letter ISO 639-1 code or %q", key, MetadataFallbackOriginal)
 	case "ai.auth_mode":
 		return normalizeAdminEnum(key, value, "api_key", aiAuthModeChatGPT)
-	case "ai.reasoning_effort", WatchCompanionReasoningEffortSettingKey:
+	case "ai.reasoning_effort", UnderstoryReasoningEffortSettingKey:
 		return normalizeAdminEnum(key, value, "", "none", "minimal", "low", "medium", "high", "xhigh", "max")
-	case AIServiceTierSettingKey, WatchCompanionServiceTierSettingKey:
+	case AIServiceTierSettingKey, UnderstoryServiceTierSettingKey:
 		return normalizeAdminEnum(key, value, "", "priority", "ultrafast")
 	case "subtitle_ai.transcribe_quota_period":
 		return normalizeAdminEnum(key, value, "day", "week", "month")
@@ -1174,12 +1173,12 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 	case legacyEmbeddingURLSetting, legacyEmbeddingTokenSetting, legacyOpenAIEmbeddingModel,
 		legacyOpenAIEmbeddingToken, legacyEmbeddingProviderSetting:
 		return "", fmt.Errorf("%s was replaced by AI providers; choose the embedding provider on Recommendations", key)
-	case AITextProviderSettingKey, AISpeechProviderSettingKey, EmbeddingProviderSettingKey, WatchCompanionChatModelSettingKey:
+	case AITextProviderSettingKey, AISpeechProviderSettingKey, EmbeddingProviderSettingKey, UnderstoryChatModelSettingKey:
 		return value, nil
 
 	case "server.public_url", "jellyfin_compat.public_url",
 		"s3.public_endpoint", "s3.public_read_endpoint", "s3.private_endpoint",
-		"s3.user_db_endpoint", "catalog.search.meilisearch.url":
+		"catalog.search.meilisearch.url":
 		return normalizeAdminURL(key, value)
 	case ServerLocalURLSettingKey:
 		return normalizeLocalURL(value)
@@ -1189,8 +1188,6 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 		return NormalizeRedisURL(value)
 	case RedisDBSettingKey:
 		return NormalizeRedisDB(value)
-	case "theme.catalog_url":
-		return normalizeAdminThemeURL(key, value)
 
 	case "email.from_address":
 		if value == "" {
@@ -1205,7 +1202,7 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 	case DashboardHiddenAttentionSettingKey:
 		return normalizeDashboardHiddenAttention(value)
 
-	case "defaults.card_overlays", "opslog.bucket_policies", "ui.admin_theme_vars":
+	case "defaults.card_overlays", "opslog.bucket_policies":
 		if value == "" {
 			return "", nil
 		}
@@ -1294,9 +1291,9 @@ func ValidateAdminSettingsWithCapabilities(values map[string]string, capabilitie
 	if err := reasoning.Validate(effective["ai.chat_model"], effective["ai.reasoning_effort"]); err != nil {
 		return err
 	}
-	if model := effective[WatchCompanionChatModelSettingKey]; model != "" {
-		if err := reasoning.Validate(model, effective[WatchCompanionReasoningEffortSettingKey]); err != nil {
-			return fmt.Errorf("watch companion: %w", err)
+	if model := effective[UnderstoryChatModelSettingKey]; model != "" {
+		if err := reasoning.Validate(model, effective[UnderstoryReasoningEffortSettingKey]); err != nil {
+			return fmt.Errorf("understory: %w", err)
 		}
 	}
 	if err := ValidateAIProviderBindings(effective); err != nil {
