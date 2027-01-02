@@ -197,10 +197,22 @@
       "value": "⟦Ţŕý åĝåîñ~~~~⟧"
     }
   ],
+  "detail.aired": [
+    {
+      "type": 0,
+      "value": "⟦Åîŕéđ~~⟧"
+    }
+  ],
   "detail.error.loadEpisodes": [
     {
       "type": 0,
       "value": "⟦Çöûļđñ'ţ ļöåđ éþîšöđéš.~~~~~~~~~~⟧"
+    }
+  ],
+  "detail.released": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéļéåšéđ~~~~⟧"
     }
   ],
   "error.account_disabled": [
@@ -2987,6 +2999,18 @@
       "value": "⟦Ɓŕîĝĥţñéšš îš šåṽéđ öñļý öñ ţĥîš đéṽîçé. Öţĥéŕ đéṽîçéš ûšé ţĥé þŕöƒîļé’š šéţţîñĝš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
+  "settings.subtitles.chooseLanguageNote": [
+    {
+      "type": 0,
+      "value": "⟦Çĥööšé å þŕéƒéŕŕéđ šûƀţîţļé ļåñĝûåĝé. Ŵîţĥöûţ öñé, öñļý ƒöŕçéđ šûƀţîţļéš çåñ åþþéåŕ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "settings.subtitles.chooseLanguageTitle": [
+    {
+      "type": 0,
+      "value": "⟦Çĥööšé å šûƀţîţļé ļåñĝûåĝé~~~~~~~~~~~⟧"
+    }
+  ],
   "settingsManifest.catalog.hide_unwatched_episode_images.description": [
     {
       "type": 0,
@@ -3531,6 +3555,24 @@
     {
       "type": 0,
       "value": "⟦Šûƀţîţļé ƀŕîĝĥţñéšš~~~~~~~~⟧"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.description": [
+    {
+      "type": 0,
+      "value": "⟦Ûšéđ ŵĥéñ å ţîţļé ĥåš ñö šûƀţîţļéš îñ ýöûŕ þŕéƒéŕŕéđ ļåñĝûåĝé.~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.label": [
+    {
+      "type": 0,
+      "value": "⟦Ƒåļļƀåçķ šûƀţîţļé ļåñĝûåĝé~~~~~~~~~~~⟧"
+    }
+  ],
+  "settingsManifest.playback.subtitle_fallback_language.unsetLabel": [
+    {
+      "type": 0,
+      "value": "⟦Ñöñé~~⟧"
     }
   ],
   "settingsManifest.playback.subtitle_language.description": [
@@ -4607,6 +4649,12 @@
     {
       "type": 0,
       "value": "⟦Ţĥéŕé åŕé ñö ļîšţîñĝš ƒöŕ ţĥîš çĥåññéļ åţ ţĥîš ţîɱé.~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "tv.detail.repeat": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéþéåţ~~~⟧"
     }
   ],
   "tv.guide.noListings": [
@@ -53176,7 +53224,7 @@
   "web.admin.homeRows.commandDialog.description": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åñđ öþéñ åđɱîñ šéçţîöñš.~~~~~~~~~~~~~⟧"
+      "value": "⟦Ţýþé å ñåɱé öŕ ǫûéšţîöñ ţö öþéñ å šéţţîñĝ öŕ þåĝé.~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.commandDialog.matchCount": [
@@ -53222,25 +53270,31 @@
   "web.admin.homeRows.commandDialog.noMatches": [
     {
       "type": 0,
-      "value": "⟦Ñö ɱåţçĥîñĝ åđɱîñ šéçţîöñš~~~~~~~~~~~⟧"
+      "value": "⟦Ñö ɱåţçĥîñĝ šéţţîñĝš öŕ þåĝéš~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.homeRows.commandDialog.personalSettings": [
+    {
+      "type": 0,
+      "value": "⟦Ýöûŕ šéţţîñĝš~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.commandDialog.resultsLabel": [
     {
       "type": 0,
-      "value": "⟦Åđɱîñ šéçţîöñš~~~~~~⟧"
+      "value": "⟦Šéţţîñĝš åñđ åđɱîñ þåĝéš~~~~~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.commandDialog.searchLabel": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åđɱîñ šéçţîöñš~~~~~~~~~⟧"
+      "value": "⟦Šéåŕçĥ šéţţîñĝš åñđ åđɱîñ þåĝéš~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.commandDialog.searchPlaceholder": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åđɱîñ šéçţîöñš...~~~~~~~~~~⟧"
+      "value": "⟦Šéåŕçĥ šéţţîñĝš öŕ ţýþé å ǫûéšţîöñ…~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.commandDialog.sectionCount": [
@@ -53286,7 +53340,7 @@
   "web.admin.homeRows.commandDialog.title": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åđɱîñ šéçţîöñš~~~~~~~~~⟧"
+      "value": "⟦Šéåŕçĥ šéţţîñĝš åñđ åđɱîñ þåĝéš~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.homeRows.delete.failed": [
@@ -79644,6 +79698,18 @@
       "value": "⟦Šĥöŵ öñ ţĥé ļöçåļ ñéţŵöŕķ~~~~~~~~~~⟧"
     }
   ],
+  "web.admin.settings.general.network.localNetworks.description": [
+    {
+      "type": 0,
+      "value": "⟦Çöɱɱå-šéþåŕåţéđ ÇÎĐŔ ŕåñĝéš ţĥåţ çöûñţ åš ļöçåļ ƒöŕ ƀîţŕåţé ļîɱîţš åñđ Åûţö ǫûåļîţý, îñ åđđîţîöñ ţö þŕîṽåţé ŕåñĝéš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.settings.general.network.localNetworks.label": [
+    {
+      "type": 0,
+      "value": "⟦Ļöçåļ ñéţŵöŕķš~~~~~~⟧"
+    }
+  ],
   "web.admin.settings.general.network.localUrl.description": [
     {
       "type": 0,
@@ -100131,13 +100197,13 @@
   "web.admin.shell.search.label": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åđɱîñ šéçţîöñš~~~~~~~~~⟧"
+      "value": "⟦Šéåŕçĥ šéţţîñĝš åñđ åđɱîñ þåĝéš~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.shell.search.title": [
     {
       "type": 0,
-      "value": "⟦Šéåŕçĥ åđɱîñ šéçţîöñš ("
+      "value": "⟦Šéåŕçĥ šéţţîñĝš åñđ åđɱîñ þåĝéš ("
     },
     {
       "type": 1,
@@ -100145,7 +100211,7 @@
     },
     {
       "type": 0,
-      "value": ")~~~~~~~~~~⟧"
+      "value": ")~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.shell.sidebar.backToApp": [
@@ -106197,7 +106263,7 @@
   "web.admin.tv.builder.how.help": [
     {
       "type": 0,
-      "value": "⟦Ŵĥåţ’š öñ ñöŵ šţîļļ þļåýš ţö îţš éñđ åƒţéŕ å çĥåñĝé.~~~~~~~~~~~~~~~~~~~~~⟧"
+      "value": "⟦Ŵĥåţ’š öñ ñöŵ þļåýš ţö îţš éñđ ûñļéšš ýöû ŕéþļåçé îţ ŵĥéñ ýöû šåṽé.~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.tv.builder.how.moviesOnlyHelp": [
@@ -106708,6 +106774,94 @@
       "value": "⟦Ñéŵ çĥåññéļ~~~~~⟧"
     }
   ],
+  "web.admin.tv.builder.onAir.keep": [
+    {
+      "type": 0,
+      "value": "⟦Ļéţ îţ ƒîñîšĥ~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.onAir.noViewers": [
+    {
+      "type": 0,
+      "value": "⟦Ñöƀöđý îš ŵåţçĥîñĝ ţĥîš çĥåññéļ ŕîĝĥţ ñöŵ.~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.onAir.playing": [
+    {
+      "type": 0,
+      "value": "⟦“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” îš öñ ûñţîļ "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Ļéţ îţ ƒîñîšĥ ƀéƒöŕé ţĥé ñéŵ šçĥéđûļé šţåŕţš, öŕ ŕéþļåçé îţ ñöŵ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.onAir.replace": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéþļåçé îţ ñöŵ~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.onAir.title": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéþļåçé ţĥé þŕöĝŕåɱ ţĥåţ’š öñ ñöŵ?~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.onAir.viewers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦Ŕéþļåçîñĝ îţ ñöŵ ŵîļļ šţöþ þļåýƀåçķ ƒöŕ "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " çûŕŕéñţ ṽîéŵéŕ. Ţĥéý çåñ öþéñ ţĥé çĥåññéļ åĝåîñ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦Ŕéþļåçîñĝ îţ ñöŵ ŵîļļ šţöþ þļåýƀåçķ ƒöŕ åļļ "
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " çûŕŕéñţ ṽîéŵéŕš. Ţĥéý çåñ öþéñ ţĥé çĥåññéļ åĝåîñ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
   "web.admin.tv.builder.opensNewTab": [
     {
       "type": 0,
@@ -106834,6 +106988,12 @@
       "value": "⟦Þîçķ šöûŕçéš, ƒîļţéŕ ŵîţĥ ŕûļéš, åñđ çĥööšé å þļåýƀåçķ öŕđéŕ. Ţĥé þŕéṽîéŵ ûþđåţéš ļîṽé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
+  "web.admin.tv.builder.plays.librariesGone": [
+    {
+      "type": 0,
+      "value": "⟦Ţĥé ļîƀŕåŕîéš ţĥîš çĥåññéļ þļåýš ƒŕöɱ ŵéŕé đéļéţéđ. Çĥööšé ŵĥîçĥ ļîƀŕåŕîéš îţ šĥöûļđ þļåý ƒŕöɱ ñöŵ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
   "web.admin.tv.builder.plays.needsResave": [
     {
       "type": 0,
@@ -106844,6 +107004,12 @@
     {
       "type": 0,
       "value": "⟦Ŕûļéš~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.plays.someLibrariesGone": [
+    {
+      "type": 0,
+      "value": "⟦Å ļîƀŕåŕý ţĥîš çĥåññéļ þļåýéđ ƒŕöɱ ŵåš đéļéţéđ. Îţ ķééþš þļåýîñĝ ƒŕöɱ ţĥé öţĥéŕš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.tv.builder.plays.unfinished": [
@@ -107618,6 +107784,12 @@
     {
       "type": 0,
       "value": "⟦Éñţéŕ å ṽåļîđ ɱîñîɱûɱ ĝûîđé đûŕåţîöñ.~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.builder.save.needsLibrary": [
+    {
+      "type": 0,
+      "value": "⟦Çåñ’ţ šåṽé ýéţ: çĥööšé å ļîƀŕåŕý.~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.tv.builder.save.needsName": [
@@ -111923,6 +112095,48 @@
       "value": "⟦Çĥåññéļ öŕđéŕ~~~~~~⟧"
     }
   ],
+  "web.admin.tv.collections.filter.grantedHelp": [
+    {
+      "type": 0,
+      "value": "⟦Öñļý þŕöƒîļéš ŵîţĥ å đîŕéçţ ĝŕåñţ šéé ţĥé ƒîļţéŕ. Öţĥéŕ þŕöƒîļéš çåñ šţîļļ ŵåţçĥ çĥåññéļš ţĥéý ĥåṽé åççéšš ţö.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.help": [
+    {
+      "type": 0,
+      "value": "⟦Ţĥîš šéţţîñĝ åļšö çöñţŕöļš ţĥé çöļļéçţîöñ’š Öñ Ñöŵ ŕöŵ öñ Ĥöɱé. Îţ đöéšñ’ţ çĥåñĝé çĥåññéļ åççéšš, ŵĥîçĥ ýöû ɱåñåĝé îñ Ûšéŕš åñđ Åççéšš ĝŕöûþš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.limited": [
+    {
+      "type": 0,
+      "value": "⟦Ĝûîđé ƒîļţéŕ ƒöŕ ĝŕåñţéđ þŕöƒîļéš öñļý~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.show": [
+    {
+      "type": 0,
+      "value": "⟦Šĥöŵ ƀý đéƒåûļţ~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.showHelp": [
+    {
+      "type": 0,
+      "value": "⟦Þŕöƒîļéš šéé ţĥé ƒîļţéŕ îƒ ţĥéý çåñ ŵåţçĥ å çĥåññéļ îñ ţĥé çöļļéçţîöñ. Çĥîļđ þŕöƒîļéš åļŵåýš ñééđ å đîŕéçţ ĝŕåñţ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.shown": [
+    {
+      "type": 0,
+      "value": "⟦Ĝûîđé ƒîļţéŕ šĥöŵñ ƀý đéƒåûļţ~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.filter.title": [
+    {
+      "type": 0,
+      "value": "⟦Ĝûîđé ƒîļţéŕ~~~~~⟧"
+    }
+  ],
   "web.admin.tv.collections.granted.account": [
     {
       "type": 0,
@@ -112223,6 +112437,12 @@
       "value": "⟦Þŕéṽîéŵ~~~⟧"
     }
   ],
+  "web.admin.tv.collections.profileHelp": [
+    {
+      "type": 0,
+      "value": "⟦Ţĥéšé ĝŕåñţš åļšö åþþéåŕ îñ Ûšéŕš ûñđéŕ éåçĥ þŕöƒîļé’š Ļîṽé þéŕɱîššîöñš. Çĥîļđ þŕöƒîļéš ñééđ å đîŕéçţ ĝŕåñţ. Ŕåţîñĝ åñđ ļîƀŕåŕý ļîɱîţš šţîļļ åþþļý.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
   "web.admin.tv.collections.profileLimit": [
     {
       "type": 0,
@@ -112235,6 +112455,38 @@
     {
       "type": 0,
       "value": " þŕöƒîļéš çåñ ƀé ĝŕåñţéđ åççéšš. Ŕéɱöṽé šöɱé þŕöƒîļéš ƀéƒöŕé šåṽîñĝ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.profilePermissions": [
+    {
+      "type": 0,
+      "value": "⟦Þŕöƒîļé þéŕɱîššîöñš~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.reorder.drag": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéöŕđéŕ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderChanged": [
+    {
+      "type": 0,
+      "value": "⟦Ţĥé çöļļéçţîöñ ļîšţ çĥåñĝéđ. Ŕéṽîéŵ ţĥé ļåţéšţ öŕđéŕ åñđ ţŕý åĝåîñ.~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.collections.reorder.orderFailed": [
+    {
+      "type": 0,
+      "value": "⟦Çöûļđ ñöţ šåṽé ţĥé çöļļéçţîöñ öŕđéŕ.~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.tv.collections.saveDetails": [
@@ -119932,6 +120184,12 @@
     {
       "type": 0,
       "value": "⟦Ŵöûļđ šţöþ ƒîŕšţ~~~~~~~⟧"
+    }
+  ],
+  "web.admin.tv.warning.onAirKept": [
+    {
+      "type": 0,
+      "value": "⟦Ţĥé þŕöĝŕåɱ ţĥåţ’š öñ ñöŵ ŵåšñ’ţ ŕéþļåçéđ. Îţ þļåýš ţö îţš éñđ.~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.admin.tv.warning.scheduleCapped": [
@@ -132374,6 +132632,298 @@
     {
       "type": 0,
       "value": "⟦Ûšéŕñåɱé~~~~⟧"
+    }
+  ],
+  "web.books.home.allSeries": [
+    {
+      "type": 0,
+      "value": "⟦Åļļ šéŕîéš~~~~⟧"
+    }
+  ],
+  "web.books.home.bookCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƀööķ~~⟧"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƀööķš~~~⟧"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.bookDetails": [
+    {
+      "type": 0,
+      "value": "⟦Ɓööķ đéţåîļš~~~~~⟧"
+    }
+  ],
+  "web.books.home.bookInSeries": [
+    {
+      "type": 0,
+      "value": "⟦Ɓööķ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " öƒ "
+    },
+    {
+      "type": 1,
+      "value": "series"
+    },
+    {
+      "type": 0,
+      "value": "~~~~⟧"
+    }
+  ],
+  "web.books.home.continueListening": [
+    {
+      "type": 0,
+      "value": "⟦Çöñţîñûé ļîšţéñîñĝ~~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.continueReading": [
+    {
+      "type": 0,
+      "value": "⟦Çöñţîñûé ŕéåđîñĝ~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.finished": [
+    {
+      "type": 0,
+      "value": "⟦Ƒîñîšĥéđ~~~~⟧"
+    }
+  ],
+  "web.books.home.finishedCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƀööķ ƒîñîšĥéđ~~~~~~⟧"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƀööķš ƒîñîšĥéđ~~~~~~⟧"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.finishedInYear": [
+    {
+      "type": 0,
+      "value": "⟦Ƒîñîšĥéđ îñ "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    },
+    {
+      "type": 0,
+      "value": "~~~~~⟧"
+    }
+  ],
+  "web.books.home.missingCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ñöţ îñ ļîƀŕåŕý~~~~~~⟧"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ñöţ îñ ļîƀŕåŕý~~~~~~⟧"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.books.home.missingNumbers": [
+    {
+      "type": 0,
+      "value": "⟦Ñöţ îñ ļîƀŕåŕý: "
+    },
+    {
+      "type": 1,
+      "value": "numbers"
+    },
+    {
+      "type": 0,
+      "value": "~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.moreInProgress": [
+    {
+      "type": 0,
+      "value": "⟦Ṁöŕé îñ þŕöĝŕéšš~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.next": [
+    {
+      "type": 0,
+      "value": "⟦Ñéẋţ~~⟧"
+    }
+  ],
+  "web.books.home.nextTitle": [
+    {
+      "type": 0,
+      "value": "⟦Ñéẋţ: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "~~~⟧"
+    }
+  ],
+  "web.books.home.now": [
+    {
+      "type": 0,
+      "value": "⟦Ñöŵ~~⟧"
+    }
+  ],
+  "web.books.home.onWatchlist": [
+    {
+      "type": 0,
+      "value": "⟦Öñ ýöûŕ ŵåţçĥļîšţ~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.openAudiobook": [
+    {
+      "type": 0,
+      "value": "⟦Ļîšţéñ ţö åûđîöƀööķ~~~~~~~~⟧"
+    }
+  ],
+  "web.books.home.openEbook": [
+    {
+      "type": 0,
+      "value": "⟦Öþéñ éƀööķ~~~~⟧"
+    }
+  ],
+  "web.books.home.recentlyAdded": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéçéñţļý åđđéđ~~~~~~⟧"
+    }
+  ],
+  "web.books.home.showMore": [
+    {
+      "type": 0,
+      "value": "⟦Šĥöŵ ɱöŕé~~~~⟧"
+    }
+  ],
+  "web.books.home.startListening": [
+    {
+      "type": 0,
+      "value": "⟦Šţåŕţ ļîšţéñîñĝ~~~~~~⟧"
+    }
+  ],
+  "web.books.home.startReading": [
+    {
+      "type": 0,
+      "value": "⟦Šţåŕţ ŕéåđîñĝ~~~~~~⟧"
+    }
+  ],
+  "web.books.home.startSeries": [
+    {
+      "type": 0,
+      "value": "⟦Šţåŕţ å šéŕîéš~~~~~~⟧"
+    }
+  ],
+  "web.books.home.viewAll": [
+    {
+      "type": 0,
+      "value": "⟦Ṽîéŵ åļļ~~~~⟧"
+    }
+  ],
+  "web.books.home.watchlist": [
+    {
+      "type": 0,
+      "value": "⟦Ŵåţçĥļîšţ~~~~⟧"
     }
   ],
   "web.calendar.allLibraries": [
@@ -178180,6 +178730,54 @@
       "value": ": ~⟧"
     }
   ],
+  "web.profiles.librarySelect.unavailable": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " ûñåṽåîļåƀļé ļîƀŕåŕý~~~~~~~~⟧"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "⟦"
+            },
+            {
+              "type": 1,
+              "value": "count_text"
+            },
+            {
+              "type": 0,
+              "value": " ûñåṽåîļåƀļé ļîƀŕåŕîéš~~~~~~~~~⟧"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "web.profiles.librarySelect.unavailableHelp": [
+    {
+      "type": 0,
+      "value": "⟦Đéļéţéđ öŕ ĥîđđéñ~~~~~~~⟧"
+    }
+  ],
   "web.profiles.noLibraries": [
     {
       "type": 0,
@@ -187153,7 +187751,7 @@
   "web.settings.index.noMatchesHint": [
     {
       "type": 0,
-      "value": "⟦Ţŕý å çåţéĝöŕý, ƒéåţûŕé, öŕ šéţţîñĝ ñåɱé.~~~~~~~~~~~~~~~~~⟧"
+      "value": "⟦Ţŕý å šéţţîñĝ ñåɱé öŕ đéšçŕîƀé ŵĥåţ ýöû ŵåñţ ţö çĥåñĝé.~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.settings.interface.addLink": [
@@ -187754,6 +188352,20 @@
     {
       "type": 0,
       "value": "~~~~⟧"
+    }
+  ],
+  "web.settings.library.summary.fallbackSubtitles": [
+    {
+      "type": 0,
+      "value": "⟦Ƒåļļƀåçķ šûƀţîţļéš: "
+    },
+    {
+      "type": 1,
+      "value": "language"
+    },
+    {
+      "type": 0,
+      "value": "~~~~~~~~⟧"
     }
   ],
   "web.settings.library.summary.forcedSubtitles": [
