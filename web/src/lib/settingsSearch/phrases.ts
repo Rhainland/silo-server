@@ -1698,7 +1698,7 @@ export const SETTINGS_SEARCH_PHRASES: SettingsSearchPhrases = {
       "web.admin.settings.general.network.localNetworks.label": [
         "device at home counts as remote",
         "activity says remote but i'm home",
-        "remote bitrate limit at home",
+        "home devices get the remote limit",
         "treat vpn clients as local",
         "count ipv6 address as local",
         "lan networks",

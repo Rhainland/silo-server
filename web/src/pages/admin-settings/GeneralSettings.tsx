@@ -24,7 +24,7 @@ const IDENTITY_KEYS = ["branding.server_name", "branding.login_subtitle"];
 // reverse proxy needs to get right.
 const TRUSTED_PROXIES_KEY = "clientip.trusted_proxies";
 // Client ranges that count as local. Unlike the trusted proxies, they grant no
-// trust, so the setup wizard does not ask for them.
+// trust.
 const LOCAL_NETWORKS_KEY = "clientip.local_networks";
 const NETWORK_ADVANCED_KEYS = [LOCAL_NETWORKS_KEY];
 // The local address covers what LAN discovery cannot reach: a Docker bridge
