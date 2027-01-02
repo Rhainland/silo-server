@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"mime"
 	"net/http"
@@ -23,12 +24,43 @@ const (
 	// 64 MiB in 5 minutes is about 1.8 Mbit/s. An import holds its upload
 	// slot from before its body is read until it ends.
 	profileImportReadTimeout = 5 * time.Minute
+	// profileImportIdleTimeout ends an upload that stopped sending, as the
+	// default read deadline would, so a dropped connection doesn't keep the
+	// account from trying again for the whole profileImportReadTimeout.
+	profileImportIdleTimeout = BodyReadTimeout
 	// profileImportWriteSlack is the time an import has after its read
 	// deadline to wait its turn, commit and answer: the wait plus the
 	// listener's whole write timeout, which starts with the request and
 	// would otherwise drop the answer to an import that was slow to arrive.
 	profileImportWriteSlack = backup.ProfileImportWait + 2*time.Minute
 )
+
+// idleTimeoutBody gives each read of a request body timeout to receive
+// something, and all of them together until end. net/http clears the read
+// deadline when the body ends, and a later one would cancel the request while
+// it is handled, so a finished body sets none.
+type idleTimeoutBody struct {
+	io.ReadCloser
+	rc      *http.ResponseController
+	timeout time.Duration
+	end     time.Time
+	done    bool
+}
+
+func (b *idleTimeoutBody) Read(p []byte) (int, error) {
+	if b.done {
+		return b.ReadCloser.Read(p)
+	}
+	deadline := time.Now().Add(b.timeout)
+	if b.end.Before(deadline) {
+		deadline = b.end
+	}
+	// A writer without deadlines (a test recorder) leaves the listener's.
+	_ = b.rc.SetReadDeadline(deadline)
+	n, err := b.ReadCloser.Read(p)
+	b.done = err != nil
+	return n, err
+}
 
 // ProfileTransferService exports and imports the signed-in profile's own
 // data (docs/architecture/backups.md, "Profile export").
@@ -162,7 +194,13 @@ func registerProfileTransfer(reg *Registry) {
 	// the server is too busy for is refused without buffering it.
 	imp.Middlewares = huma.Middlewares{func(ctx huma.Context, next func(huma.Context)) {
 		svc, claims := reg.deps.ProfileTransfer, claimsFrom(ctx.Context())
-		if svc == nil || claims == nil {
+		r, w := humachi.Unwrap(ctx)
+		if svc == nil {
+			// Refused here, no body of up to 64 MiB is read for nothing.
+			writeProblem(w, r, unavailable("profile import"))
+			return
+		}
+		if claims == nil {
 			next(ctx)
 			return
 		}
@@ -172,14 +210,17 @@ func registerProfileTransfer(reg *Registry) {
 			if !ok {
 				problem = NewProblem(TypeInternalError, "An unexpected error occurred.")
 			}
-			r, w := humachi.Unwrap(ctx)
 			writeProblem(w, r, problem)
 			return
 		}
 		defer release()
-		_, w := humachi.Unwrap(ctx)
-		// A writer without deadlines (a test recorder) leaves the listener's.
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(profileImportReadTimeout + profileImportWriteSlack))
+		idle := profileImportIdleTimeout
+		if reg.deps.profileImportIdleTimeout > 0 {
+			idle = reg.deps.profileImportIdleTimeout
+		}
+		rc, end := http.NewResponseController(w), time.Now().Add(profileImportReadTimeout)
+		r.Body = &idleTimeoutBody{ReadCloser: r.Body, rc: rc, timeout: idle, end: end}
+		_ = rc.SetWriteDeadline(end.Add(profileImportWriteSlack))
 		next(huma.WithContext(ctx, admitted))
 	}}
 	Register(reg, Operation{Operation: imp, Class: ClassProfileScoped, ServiceBacked: true, DemoRestricted: true,

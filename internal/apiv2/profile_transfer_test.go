@@ -80,17 +80,19 @@ func TestProfileTransferActsOnTheVerifiedProfile(t *testing.T) {
 }
 
 // TestSlowProfileImportOutlastsTheDefaultDeadlines: a document that takes
-// longer to arrive than the default body-read deadline, or than the
-// listener's write timeout, is still imported and answered.
+// longer to arrive than the default body-read deadline, than the listener's
+// write timeout, or than an upload may pause, is still imported and answered.
 func TestSlowProfileImportOutlastsTheDefaultDeadlines(t *testing.T) {
 	t.Parallel()
-	const short, upload = 150 * time.Millisecond, 300 * time.Millisecond
+	const short, pause = 150 * time.Millisecond, 300 * time.Millisecond
 	for _, tc := range []struct {
-		name                      string
-		bodyRead, listenerTimeout time.Duration
+		name                            string
+		bodyRead, listenerTimeout, idle time.Duration
+		pauses                          int
 	}{
-		{name: "body-read deadline", bodyRead: short},
-		{name: "listener write timeout", listenerTimeout: short},
+		{name: "body-read deadline", bodyRead: short, pauses: 1},
+		{name: "listener write timeout", listenerTimeout: short, pauses: 1},
+		{name: "idle limit", idle: time.Second, pauses: 5},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -98,6 +100,7 @@ func TestSlowProfileImportOutlastsTheDefaultDeadlines(t *testing.T) {
 			deps := requestDeps(fixtureRequests())
 			deps.ProfileTransfer = f
 			deps.bodyReadTimeout = tc.bodyRead
+			deps.profileImportIdleTimeout = tc.idle
 			srv := httptest.NewUnstartedServer(NewHandler(deps))
 			srv.Config.WriteTimeout = tc.listenerTimeout
 			srv.Start()
@@ -111,8 +114,11 @@ func TestSlowProfileImportOutlastsTheDefaultDeadlines(t *testing.T) {
 
 			head, tail := `{"format":"silo-profile-export",`, `"version":1}`
 			_, _ = io.WriteString(conn, "POST "+Prefix+"/profile/import HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer "+memberToken+
-				"\r\nX-Profile-Id: p-owner\r\nContent-Type: application/json\r\nContent-Length: "+strconv.Itoa(len(head)+len(tail))+"\r\n\r\n"+head)
-			time.Sleep(upload) //nolint:forbidigo // the time an upload takes is what the deadlines cut off
+				"\r\nX-Profile-Id: p-owner\r\nContent-Type: application/json\r\nContent-Length: "+strconv.Itoa(len(head)+tc.pauses+len(tail))+"\r\n\r\n"+head)
+			for range tc.pauses {
+				time.Sleep(pause) //nolint:forbidigo // the time an upload takes is what the deadlines cut off
+				_, _ = io.WriteString(conn, " ")
+			}
 			_, _ = io.WriteString(conn, tail)
 			resp, err := http.ReadResponse(bufioReader(conn), nil)
 			if err != nil {
@@ -145,6 +151,54 @@ func TestProfileExportReportsDataTypeWithoutPrivateValues(t *testing.T) {
 		t.Error("export failure exposed a collection ID")
 	}
 }
+
+// TestStalledProfileImportGivesItsAccountBack: an upload that stops sending
+// ends after the idle limit, not after the minutes a slow one may take.
+func TestStalledProfileImportGivesItsAccountBack(t *testing.T) {
+	t.Parallel()
+	deps := requestDeps(fixtureRequests())
+	deps.ProfileTransfer = &fakeProfileTransfer{}
+	deps.profileImportIdleTimeout = 150 * time.Millisecond
+	srv := httptest.NewServer(NewHandler(deps))
+	defer srv.Close()
+	conn, err := net.Dial("tcp", srv.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
+	_, _ = io.WriteString(conn, "POST "+Prefix+"/profile/import HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer "+memberToken+
+		"\r\nX-Profile-Id: p-owner\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{")
+	resp, err := http.ReadResponse(bufioReader(conn), nil)
+	if err != nil {
+		t.Fatalf("a stalled import got no answer: %v", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusRequestTimeout {
+		t.Fatalf("a stalled import = %d, want 408", resp.StatusCode)
+	}
+}
+
+// TestProfileImportWithoutTheServiceReadsNoBody: a server that can't import
+// says so before the document arrives.
+func TestProfileImportWithoutTheServiceReadsNoBody(t *testing.T) {
+	t.Parallel()
+	body := &countingBody{}
+	req := httptest.NewRequest(http.MethodPost, Prefix+"/profile/import", body)
+	for k, v := range with(with(bearer(memberToken), "X-Profile-Id", "p-owner"), "Content-Type", "application/json") {
+		req.Header.Set(k, v)
+	}
+	rec := httptest.NewRecorder()
+	NewHandler(requestDeps(fixtureRequests())).ServeHTTP(rec, req)
+	requireProblem(t, rec, TypeDependencyUnavailable)
+	if body.reads != 0 {
+		t.Errorf("read the body %d times before refusing it", body.reads)
+	}
+}
+
+type countingBody struct{ reads int }
+
+func (b *countingBody) Read([]byte) (int, error) { b.reads++; return 0, io.EOF }
 
 // A restricted profile can hide its last library. An empty allowlist must
 // stay empty for exported catalog details, even when records can transfer.

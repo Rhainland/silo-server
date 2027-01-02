@@ -126,8 +126,9 @@ const (
 	// maxConcurrentUploads bounds the import documents one server receives
 	// or holds at once. An arriving document costs only the memory it has
 	// filled, up to about twice its size while the buffer grows, so
-	// more may arrive than are processed.
-	maxConcurrentUploads = 8
+	// more may arrive than are processed: four of the largest hold about
+	// 512 MiB.
+	maxConcurrentUploads = 4
 	// maxConcurrentTransfers bounds the exports and imports one server
 	// processes at once. Each holds a pool connection for its whole
 	// transaction and several times its document in memory, so transfers
@@ -136,8 +137,9 @@ const (
 	maxConcurrentTransfers = 2
 	// ProfileImportWait is how long an import that has arrived waits to be
 	// processed: long enough that a finished upload is not thrown away
-	// because others finished with it.
-	ProfileImportWait = time.Minute
+	// because others finished with it, and short enough to answer within the
+	// 60 seconds a reverse proxy commonly waits for a response.
+	ProfileImportWait = 30 * time.Second
 	// profileExportWait is how long an export waits to be processed. The
 	// web app gives an export 30 seconds in all.
 	profileExportWait = 10 * time.Second

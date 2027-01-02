@@ -100,18 +100,18 @@ func TestUploadsDoNotTakeProcessingSlots(t *testing.T) {
 	transfer := NewProfileTransfer(nil, func(context.Context) (string, error) { return "", errReached })
 	ctx := t.Context()
 	var releases []func()
-	for user := 1; user <= 8; user++ {
+	for user := 1; user <= 4; user++ {
 		_, release, err := transfer.Admit(ctx, user)
 		if err != nil {
 			t.Fatalf("upload %d: %v", user, err)
 		}
 		releases = append(releases, release)
 	}
-	if _, _, err := transfer.Admit(ctx, 9); !errors.Is(err, ErrProfileTransferBusy) {
-		t.Fatalf("a ninth upload = %v, want busy", err)
+	if _, _, err := transfer.Admit(ctx, 5); !errors.Is(err, ErrProfileTransferBusy) {
+		t.Fatalf("a fifth upload = %v, want busy", err)
 	}
-	if _, err := transfer.Export(ctx, ProfileImportScope{UserID: 9}); !errors.Is(err, errReached) {
-		t.Fatalf("an export beside eight uploads = %v, want it processed", err)
+	if _, err := transfer.Export(ctx, ProfileImportScope{UserID: 5}); !errors.Is(err, errReached) {
+		t.Fatalf("an export beside four uploads = %v, want it processed", err)
 	}
 	if _, err := transfer.Export(ctx, ProfileImportScope{UserID: 1}); !errors.Is(err, ErrAccountTransferBusy) {
 		t.Fatalf("an export for an account that is uploading = %v, want the account busy", err)
@@ -148,7 +148,7 @@ func TestFinishedImportWaitsToBeProcessed(t *testing.T) {
 			_, err := transfer.Import(admitted, ProfileImportScope{UserID: 3}, []byte(emptyExport))
 			done <- err
 		}()
-		time.Sleep(30 * time.Second) //nolint:forbidigo // synctest's clock, which moves at once
+		time.Sleep(20 * time.Second) //nolint:forbidigo // synctest's clock, which moves at once
 		synctest.Wait()
 		select {
 		case err := <-done:

@@ -654,6 +654,9 @@ type Dependencies struct {
 	// uploadPartReadTimeout overrides the backup upload part's read
 	// deadline, for the same reason.
 	uploadPartReadTimeout time.Duration
+	// profileImportIdleTimeout overrides how long a profile import may stop
+	// sending, for the same reason.
+	profileImportIdleTimeout time.Duration
 	// Now is the server's clock for an operation that reports it; time.Now
 	// when nil. Tests fix it.
 	Now func() time.Time
