@@ -1601,12 +1601,14 @@ movies themselves; clients show matching box sets ahead of them.
 
 `GET /api/v2/catalog/items/{id}/box-set?library_id=` (`getCatalogItemBoxSet`)
 answers the box set a movie's page shows, as `getCatalogBoxSet` would answer
-it. When `library_id` names a library the viewer can open that holds the movie,
-only that library counts, even if it has no box set to show. Any other
-`library_id` is ignored as if none were sent; without one, the first of the
-movie's libraries with box sets on is used. In either case, `box_set` is
-included when the viewer can see the movie and at least `box_set_min_movies` of
-the collection's movies there. `box_set` is absent when there is none, including
+it. When `library_id` names a library within the viewer's library access that holds
+the movie, only that library counts, even if an administrator has turned it off
+or it otherwise has no box set to show. Any other `library_id` is ignored as if
+none were sent; without one, the server tries the movie's enabled libraries
+with box sets on and uses the first that qualifies, skipping libraries with too
+few visible movies. In either case, `box_set` is included only when the library
+is enabled with box sets on and the viewer can see the movie and at least that
+library's `box_set_min_movies` of the collection's movies there. `box_set` is absent when there is none, including
 for a title that is not a movie (a series or an audiobook); like the
 membership reads (see personal-lists in the API contract), that ordinary
 answer is a `200`. `404` is kept for an ID that is missing, hidden from the
