@@ -702,7 +702,7 @@ library: `overlay_summary` describes the best accessible file there, the version
 title lists when opened from that library. This covers `listCatalogItems` and
 `queryCatalogItems` with `source=query` (the default), one library, and no `q`; every
 row of a library page regardless of type (including Continue Watching and collection
-rows) and its `source=section` list; every `Section` that carries `library_id`; and box
+rows) and its `source=section` list; every Home `Section` that carries `library_id`; and box
 sets. A title with no accessible file in the library keeps the badge of its best
 accessible file, and `availability` on these cards still counts files in every library
 the viewer can access. Text search, rows over no library or several, and other catalog
